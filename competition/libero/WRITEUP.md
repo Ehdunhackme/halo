@@ -56,7 +56,7 @@ FlashRobo-27B controls a LIBERO arm through text: each turn, it reads two camera
 
 ## How to reproduce
 
-Evaluate our model (`T3′`; requires idle GPUs on the node; host setup in `competition/libero/README.md`):
+Evaluate our model (`T3′`; requires idle GPU 0; host setup in `competition/libero/README.md`):
 
     FLAT=1 bash competition/libero/eval.sh "${HALO_SCRATCH:?set HALO_SCRATCH to a directory with 100 GB free}/libero-eval" wc-halo-team/ministral-3-8b-libero-t3p@48ea6986ee2b17d98db8d19af669a9b455fc2fe2 0,1,2
 

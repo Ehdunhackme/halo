@@ -30,6 +30,17 @@ require_setup() {
     [ -f "$OUT/setup.json" ] || die "$OUT/setup.json is missing: run bash competition/libero/setup.sh $OUT first"
 }
 
+# Cap at the measured 48:32 concurrency. A prior 128-worker run peaked at 185 GiB.
+# Budget 2 GiB per simulator plus 16 GiB headroom, in groups of three and two.
+eval_workers() {
+    local available=$1 groups
+    [[ $available =~ ^[0-9]+$ ]] || die "cannot read MemAvailable from /proc/meminfo"
+    groups=$(( (available - 16) / 10 ))
+    ((groups >= 1)) || die "need at least 26 GiB available after vLLM starts, got $available GiB"
+    if ((groups > 16)); then groups=16; fi
+    echo "$((3 * groups)) $((2 * groups))"
+}
+
 # require_free_gpus IDS: every GPU of the comma list IDS exists and has under 1 GiB in use.
 require_free_gpus() {
     local used

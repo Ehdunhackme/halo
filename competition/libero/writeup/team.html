@@ -168,7 +168,7 @@
 <p>The video shows two early checkpoints on the same layout. We replayed their recorded commands in LIBERO at 20 frames per second. Only the second checkpoint puts the juice in the basket. The charts compare the base model with our post-trained model.</p>
 </details>
 <details id="reproduce"><summary>How to reproduce the experiment</summary>
-  <p>The submission branch is <code>ft-mistral-submit</code> in <code>Ehdunhackme/halo</code>. Once published, follow the prerequisites in <code>competition/libero/README.md</code>. Set <code>HALO_SCRATCH</code> to a directory with 100 GB free. The evaluation needs idle GPUs and 200 GiB of host RAM.</p>
+  <p>The submission branch is <code>ft-mistral-submit</code> in <code>Ehdunhackme/halo</code>. Once published, follow the prerequisites in <code>competition/libero/README.md</code>. Set <code>HALO_SCRATCH</code> to a directory with 100 GB free. Use an idle GPU at index 0. We recommend 200 GiB of free host RAM.</p>
   <div class="commands">
     <h3>Evaluate the base model</h3>
     <pre><code>FLAT=1 bash competition/libero/eval.sh "${HALO_SCRATCH:?}/libero-eval" base 0,1,2</code></pre>

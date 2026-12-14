@@ -73,12 +73,13 @@ WORK_DIR=$WORK bash "$PEAR/scripts/install.sh" libero_pro > "$OUT/logs/libero-pr
 pro_install_s=$((SECONDS - t))
 # The installer's check prints the first reset (scene build, reset, settling, two renders) as "LiberoEnv: ... in N s".
 "$SIM_ENV/bin/python" - "$OUT/logs/libero-install.log" "$pull_s" "$install_s" "$pro_install_s" \
-    > "$OUT/setup.json" << 'EOF'
+    > "$OUT/setup.json.tmp" << 'EOF'
 import json, re, sys
 check = [line.strip() for line in open(sys.argv[1]) if line.startswith("LiberoEnv: ")][-1]
 first_reset = float(re.search(r" in ([\d.]+) s", check).group(1))
 print(json.dumps({"pull_s": int(sys.argv[2]), "install_s": int(sys.argv[3]), "pro_install_s": int(sys.argv[4]),
                   "first_reset_s": first_reset, "check": check}))
 EOF
+mv "$OUT/setup.json.tmp" "$OUT/setup.json"
 cat "$OUT/setup.json"
 step "done: image pulls $pull_s s, LIBERO install $install_s s, LIBERO-Pro install $pro_install_s s"

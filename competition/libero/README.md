@@ -11,7 +11,11 @@ Docker, such as a Lambda Cloud 1x or 8x H100 instance; every download is public,
 - `nvidia-smi`, `git`, `curl`, `getent`, `tar`, `sha256sum` and `patch` on the host.
 - An output directory `OUT` outside the checkout with 100 GB free. Docker's own disk needs about 60 GB more for the two
   images (24 GB to download).
-- For `eval.sh`, 200 GiB of free RAM: its 128 simulator processes peak at 185 GiB. A 1x H100 instance has too little.
+- For `eval.sh`, use one idle GPU at index 0. We recommend 200 GiB of free host RAM.
+  The runner caps parallelism at 48 LIBERO and 32 LIBERO-Pro workers, matching the recorded runs.
+  With less than 176 GiB available after vLLM starts, it queues the same episodes in smaller groups.
+  Its estimate reserves 16 GiB and allows 2 GiB per worker, with a minimum group of three and two.
+  These are planning estimates. Smaller hosts may take longer or still run out of memory.
 - Access to GitHub, the Hugging Face Hub, Amazon ECR Public (the images), PyPI, download.pytorch.org and conda-forge
   (PEAR's simulator install).
 
@@ -77,8 +81,9 @@ equals, contains or is part of a held-out task's goal, whichever object instance
 templates, so the remaining 26 still read alike.
 `sample_episodes.py` ranks each stratum's episodes by a hash of the seed, so a seed gives the same episodes on any
 machine, and an unused seed gives fresh ones. Episodes run as in check 1: strict parsing, temperature 1.0, top-p 0.95
-and 25 turns, here with 8,192 tokens per turn and a 65,536-token context. vLLM serves the model data parallel over
-every GPU, so use the whole node.
+and 25 turns, here with 8,192 tokens per turn and a 65,536-token context. vLLM serves one GPU.
+The startup message and each set's `args.json` record the chosen worker counts. Run
+`bash competition/libero/test_eval_workers.sh` to check the budget and recorded concurrency without Docker.
 
 The simulator keeps each episode's scene open between turns instead of rebuilding it and replaying the history:
 FlashRobo's `PersistentLiberoEnv` for LIBERO and `persist_libero_pro_env.py` for LIBERO-Pro. FlashRobo's

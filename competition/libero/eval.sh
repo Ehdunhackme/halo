@@ -5,7 +5,7 @@
 # held out of its training (2 of each of the four standard suites' 40 tasks) and 48 of LIBERO-Pro's 1,600 (3 per
 # suite and perturbation). A turn generates at most 8,192 tokens and an episode's context holds 65,536. The simulator
 # keeps each episode's scene open between turns (FlashRobo's persistent scene, bit-identical to PEAR's replay path and
-# about 6x faster). vLLM serves the model once from Halo's image, data parallel over every GPU of the node; a seed
+# about 6x faster). vLLM serves the model once from Halo's image on GPU 0, as in the single-GPU runs. A seed
 # runs both sets at once, the seeds one after another. Runs setup.sh first when OUT has no setup.json.
 # Prints one EVAL_RESULT line per seed and set; writes OUT/eval/<time>/s<seed>/: result.json, the episode files, and
 # per set the driver run (summary.json, turns.csv, driver.log, episodes/). OUT/eval/<time>/vllm.log holds the server's.
@@ -28,13 +28,11 @@ N_LIBERO=80
 N_PRO=48
 TURN_TOKENS=8192 # the teacher's turns on check 3: p99 7,476 tokens, 1 of 136 over this
 WINDOW=65536     # the server's context and the driver's --max-context; 25 turns of frames take ~19k of it
-SIM_RAM_GB=200   # GiB; the 128 simulator processes of one seed peaked at 185 GiB
 
-[ -f "$OUT/setup.json" ] || bash "$HERE/setup.sh" "$OUT"
-free_ram_gb=$(awk '/^MemAvailable/ { print int($2 / 1048576) }' /proc/meminfo)
-((free_ram_gb >= SIM_RAM_GB)) ||
-    die "the eval runs $((N_LIBERO + N_PRO)) simulators at once and needs $SIM_RAM_GB GiB of free RAM;" \
-        "$free_ram_gb GiB is free"
+if [[ ! -s "$OUT/setup.json" || ! -x "$SIM_ENV/bin/python" || ! -x "$SIM_PRO_ENV/bin/python" ]]; then
+    bash "$HERE/setup.sh" "$OUT"
+fi
+require_free_gpus 0
 case $MODEL in
     base)
         download_ministral
@@ -51,20 +49,25 @@ case $MODEL in
 esac
 RUN=$OUT/eval/$(date +%Y%m%d-%H%M%S)
 mkdir -p "$RUN"
-gpus=$(nvidia-smi --query-gpu=index --format=csv,noheader | paste -sd, -)
-serve "$gpus" "$WEIGHTS" --config-format hf --load-format hf --tokenizer-mode hf --max-model-len "$WINDOW" \
-    --max-num-seqs 64 --data-parallel-size "$(awk -F, '{ print NF }' <<< "$gpus")"
+serve 0 "$WEIGHTS" --config-format hf --load-format hf --tokenizer-mode hf --max-model-len "$WINDOW" \
+    --max-num-seqs 64 --data-parallel-size 1
+
+# Measure after loading the model. Only queue width changes, never the seed sample.
+available_gib=$(awk '/^MemAvailable/ { print int($2 / 1048576) }' /proc/meminfo)
+workers=$(eval_workers "$available_gib")
+read -r libero_workers pro_workers <<< "$workers"
+step "$available_gib GiB available: $libero_workers LIBERO and $pro_workers LIBERO-Pro workers per seed"
 
 for seed in ${SEEDS//,/ }; do
     dir=$RUN/s$seed
     mkdir -p "$dir/libero" "$dir/libero_pro"
     PYTHONPATH="$PEAR" LIBERO_CONFIG_PATH="$SIM_ENV/etc/libero" "$SIM_ENV/bin/python" "$HERE/sample_episodes.py" \
         "$seed" "$N_LIBERO" "$N_PRO" "$FR_EPISODES/libero_heldout_976.json" "$FR_EPISODES/libero_pro_1600.json" "$dir"
-    drive "$dir/libero" "$SIM_ENV" --episode-file "$dir/libero.json" --concurrency "$N_LIBERO" \
+    drive "$dir/libero" "$SIM_ENV" --episode-file "$dir/libero.json" --concurrency "$libero_workers" \
         --env-class persist_libero_env.PersistentLiberoEnv --max-turn-tokens "$TURN_TOKENS" --max-context "$WINDOW" \
         "${history[@]}" &
     libero=$!
-    drive "$dir/libero_pro" "$SIM_PRO_ENV" --episode-file "$dir/libero_pro.json" --concurrency "$N_PRO" \
+    drive "$dir/libero_pro" "$SIM_PRO_ENV" --episode-file "$dir/libero_pro.json" --concurrency "$pro_workers" \
         --env-class persist_libero_pro_env.PersistentLiberoProEnv --max-turn-tokens "$TURN_TOKENS" \
         --max-context "$WINDOW" "${history[@]}" &
     pro=$!

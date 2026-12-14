@@ -32,6 +32,7 @@ The command below reruns seeds 0–2, where our model scored 25/240 on LIBERO an
 ## How to reproduce
 
 From this branch on the [evaluation host](libero/README.md#prerequisites), set `HALO_SCRATCH` outside the checkout.
+Use idle GPU 0. Available host RAM limits parallel workers while episode counts stay fixed.
 Run the same command with `base` in place of the checkpoint for the baseline.
 
 ```bash
