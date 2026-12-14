@@ -133,7 +133,7 @@ finetune:
   generated_with: ["self-hosted vLLM: DCTR/FlashRobo-27B@d10b47f5c647f3ad9712c8afacf3605428beda16", "self-hosted vLLM: mistralai/Ministral-3-8B-Instruct-2512-BF16@fb3313d27dd71163eb24636a1845883489b542f2", "self-hosted vLLM: an unpublished earlier model of ours, Ministral 3 8B trained by train.sh on the teacher episodes alone (the dataset's collections 00-I to 09-H plus the replay rows, rows sha256 f2dc2180), the student of takeover rounds 1-2; its turns are context in the rows and never train", "self-hosted vLLM: flyingturtleboop/ministral-3-8b-libero-t2@c63a3c1f8f6689bf5bf65a6bb88189dbba30eb14 (our round-2 model T2), the student of takeover round 3 (collection 18-r3); its turns are context in the rows and never train"]
   eval_command: "FLAT=1 bash competition/libero/eval.sh \"${HALO_SCRATCH:?set HALO_SCRATCH to a directory with 100 GB free}/libero-eval\" wc-halo-team/ministral-3-8b-libero-t3p@48ea6986ee2b17d98db8d19af669a9b455fc2fe2 0,1,2"
   eval_data: "https://github.com/xiyuanyang45/FlashRobo/tree/a49d1bcf43bcba869a949ce69043b6bf63616cfa/evaluation/episodes (libero_heldout_976.json, libero_pro_1600.json), with LIBERO-Pro's task files from PEAR's installer; sample_episodes.py draws 80 + 48 per seed"
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/praneethsamine/status/2132344563805077981"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
