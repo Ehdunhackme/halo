@@ -3,7 +3,7 @@
 - Track: ft-mistral
 - Best-use tracks: modal
 - Team lead: @Ehdunhackme
-- [Competition post on X](https://x.com/praneethsamine/status/2132344563805077981)
+- [Competition post on X](https://x.com/praneethsamine/status/2132344563805077981) · [Reply with the writeup](https://x.com/praneethsamine/status/2132344767828901937)
 - Branch of the public fork that holds the final code: ft-mistral-submit
 - Model: mistralai/Ministral-3-8B-Instruct-2512-BF16 at `fb3313d27dd71163eb24636a1845883489b542f2`
 - [Writeup](https://huggingface.co/spaces/wc-halo-team/ministral-3-8b-libero-writeup) · [Model](https://huggingface.co/wc-halo-team/ministral-3-8b-libero-t3p) · [Training data](https://huggingface.co/datasets/wc-halo-team/ministral-3-8b-libero-t3p-data)
