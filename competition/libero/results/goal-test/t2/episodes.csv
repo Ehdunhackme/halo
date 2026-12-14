@@ -1,0 +1,101 @@
+episode,suite,task_id,trial_id,instruction,success,end_reason,rounds
+libero_goal_t0_r10,libero_goal,0,10,open the middle drawer of the cabinet,False,parse,11
+libero_goal_t0_r13,libero_goal,0,13,open the middle drawer of the cabinet,False,max_rounds,25
+libero_goal_t0_r14,libero_goal,0,14,open the middle drawer of the cabinet,False,parse,15
+libero_goal_t0_r15,libero_goal,0,15,open the middle drawer of the cabinet,False,parse,6
+libero_goal_t0_r23,libero_goal,0,23,open the middle drawer of the cabinet,False,parse,1
+libero_goal_t0_r24,libero_goal,0,24,open the middle drawer of the cabinet,False,parse,8
+libero_goal_t0_r37,libero_goal,0,37,open the middle drawer of the cabinet,False,parse,13
+libero_goal_t0_r4,libero_goal,0,4,open the middle drawer of the cabinet,False,parse,2
+libero_goal_t0_r44,libero_goal,0,44,open the middle drawer of the cabinet,False,env,22
+libero_goal_t0_r49,libero_goal,0,49,open the middle drawer of the cabinet,False,parse,1
+libero_goal_t1_r16,libero_goal,1,16,put the bowl on the stove,False,max_rounds,25
+libero_goal_t1_r24,libero_goal,1,24,put the bowl on the stove,False,env,23
+libero_goal_t1_r3,libero_goal,1,3,put the bowl on the stove,False,parse,9
+libero_goal_t1_r32,libero_goal,1,32,put the bowl on the stove,False,max_rounds,25
+libero_goal_t1_r4,libero_goal,1,4,put the bowl on the stove,False,max_rounds,25
+libero_goal_t1_r43,libero_goal,1,43,put the bowl on the stove,False,env,23
+libero_goal_t1_r45,libero_goal,1,45,put the bowl on the stove,False,env,22
+libero_goal_t1_r5,libero_goal,1,5,put the bowl on the stove,False,parse,20
+libero_goal_t1_r6,libero_goal,1,6,put the bowl on the stove,False,env,24
+libero_goal_t1_r7,libero_goal,1,7,put the bowl on the stove,False,env,19
+libero_goal_t2_r14,libero_goal,2,14,put the wine bottle on top of the cabinet,False,parse,11
+libero_goal_t2_r21,libero_goal,2,21,put the wine bottle on top of the cabinet,False,env,22
+libero_goal_t2_r22,libero_goal,2,22,put the wine bottle on top of the cabinet,False,env,22
+libero_goal_t2_r28,libero_goal,2,28,put the wine bottle on top of the cabinet,False,env,19
+libero_goal_t2_r30,libero_goal,2,30,put the wine bottle on top of the cabinet,False,env,22
+libero_goal_t2_r34,libero_goal,2,34,put the wine bottle on top of the cabinet,False,env,25
+libero_goal_t2_r35,libero_goal,2,35,put the wine bottle on top of the cabinet,False,env,24
+libero_goal_t2_r4,libero_goal,2,4,put the wine bottle on top of the cabinet,False,env,20
+libero_goal_t2_r45,libero_goal,2,45,put the wine bottle on top of the cabinet,False,env,25
+libero_goal_t2_r5,libero_goal,2,5,put the wine bottle on top of the cabinet,False,max_rounds,25
+libero_goal_t3_r1,libero_goal,3,1,open the top drawer and put the bowl inside,False,max_rounds,25
+libero_goal_t3_r19,libero_goal,3,19,open the top drawer and put the bowl inside,False,max_rounds,25
+libero_goal_t3_r29,libero_goal,3,29,open the top drawer and put the bowl inside,False,env,21
+libero_goal_t3_r37,libero_goal,3,37,open the top drawer and put the bowl inside,False,env,23
+libero_goal_t3_r40,libero_goal,3,40,open the top drawer and put the bowl inside,False,parse,9
+libero_goal_t3_r43,libero_goal,3,43,open the top drawer and put the bowl inside,False,env,24
+libero_goal_t3_r46,libero_goal,3,46,open the top drawer and put the bowl inside,False,max_rounds,25
+libero_goal_t3_r47,libero_goal,3,47,open the top drawer and put the bowl inside,False,max_rounds,25
+libero_goal_t3_r48,libero_goal,3,48,open the top drawer and put the bowl inside,False,max_rounds,25
+libero_goal_t3_r9,libero_goal,3,9,open the top drawer and put the bowl inside,False,parse,13
+libero_goal_t4_r0,libero_goal,4,0,put the bowl on top of the cabinet,False,parse,12
+libero_goal_t4_r10,libero_goal,4,10,put the bowl on top of the cabinet,True,env,14
+libero_goal_t4_r21,libero_goal,4,21,put the bowl on top of the cabinet,False,env,24
+libero_goal_t4_r22,libero_goal,4,22,put the bowl on top of the cabinet,False,env,23
+libero_goal_t4_r3,libero_goal,4,3,put the bowl on top of the cabinet,True,env,9
+libero_goal_t4_r38,libero_goal,4,38,put the bowl on top of the cabinet,False,env,24
+libero_goal_t4_r40,libero_goal,4,40,put the bowl on top of the cabinet,False,env,23
+libero_goal_t4_r44,libero_goal,4,44,put the bowl on top of the cabinet,False,max_rounds,25
+libero_goal_t4_r45,libero_goal,4,45,put the bowl on top of the cabinet,True,env,16
+libero_goal_t4_r5,libero_goal,4,5,put the bowl on top of the cabinet,True,env,19
+libero_goal_t5_r13,libero_goal,5,13,push the plate to the front of the stove,False,env,23
+libero_goal_t5_r15,libero_goal,5,15,push the plate to the front of the stove,False,env,21
+libero_goal_t5_r22,libero_goal,5,22,push the plate to the front of the stove,False,env,25
+libero_goal_t5_r23,libero_goal,5,23,push the plate to the front of the stove,False,max_rounds,25
+libero_goal_t5_r28,libero_goal,5,28,push the plate to the front of the stove,False,parse,23
+libero_goal_t5_r30,libero_goal,5,30,push the plate to the front of the stove,False,parse,20
+libero_goal_t5_r33,libero_goal,5,33,push the plate to the front of the stove,False,parse,11
+libero_goal_t5_r41,libero_goal,5,41,push the plate to the front of the stove,False,parse,21
+libero_goal_t5_r43,libero_goal,5,43,push the plate to the front of the stove,False,env,23
+libero_goal_t5_r48,libero_goal,5,48,push the plate to the front of the stove,False,env,18
+libero_goal_t6_r0,libero_goal,6,0,put the cream cheese in the bowl,False,env,25
+libero_goal_t6_r1,libero_goal,6,1,put the cream cheese in the bowl,False,max_rounds,25
+libero_goal_t6_r16,libero_goal,6,16,put the cream cheese in the bowl,False,max_rounds,25
+libero_goal_t6_r25,libero_goal,6,25,put the cream cheese in the bowl,False,max_rounds,25
+libero_goal_t6_r29,libero_goal,6,29,put the cream cheese in the bowl,False,parse,15
+libero_goal_t6_r3,libero_goal,6,3,put the cream cheese in the bowl,False,max_rounds,25
+libero_goal_t6_r45,libero_goal,6,45,put the cream cheese in the bowl,False,max_rounds,25
+libero_goal_t6_r49,libero_goal,6,49,put the cream cheese in the bowl,False,env,24
+libero_goal_t6_r7,libero_goal,6,7,put the cream cheese in the bowl,False,max_rounds,25
+libero_goal_t6_r9,libero_goal,6,9,put the cream cheese in the bowl,False,max_rounds,25
+libero_goal_t7_r0,libero_goal,7,0,turn on the stove,False,parse,19
+libero_goal_t7_r1,libero_goal,7,1,turn on the stove,False,parse,10
+libero_goal_t7_r17,libero_goal,7,17,turn on the stove,False,env,23
+libero_goal_t7_r18,libero_goal,7,18,turn on the stove,False,parse,12
+libero_goal_t7_r19,libero_goal,7,19,turn on the stove,False,parse,4
+libero_goal_t7_r2,libero_goal,7,2,turn on the stove,False,env,23
+libero_goal_t7_r3,libero_goal,7,3,turn on the stove,False,parse,1
+libero_goal_t7_r30,libero_goal,7,30,turn on the stove,False,parse,11
+libero_goal_t7_r37,libero_goal,7,37,turn on the stove,False,parse,8
+libero_goal_t7_r48,libero_goal,7,48,turn on the stove,False,env,24
+libero_goal_t8_r1,libero_goal,8,1,put the bowl on the plate,True,env,8
+libero_goal_t8_r16,libero_goal,8,16,put the bowl on the plate,True,env,10
+libero_goal_t8_r21,libero_goal,8,21,put the bowl on the plate,False,max_rounds,25
+libero_goal_t8_r22,libero_goal,8,22,put the bowl on the plate,False,parse,23
+libero_goal_t8_r25,libero_goal,8,25,put the bowl on the plate,False,max_rounds,25
+libero_goal_t8_r28,libero_goal,8,28,put the bowl on the plate,False,parse,6
+libero_goal_t8_r36,libero_goal,8,36,put the bowl on the plate,False,max_rounds,25
+libero_goal_t8_r39,libero_goal,8,39,put the bowl on the plate,True,env,18
+libero_goal_t8_r44,libero_goal,8,44,put the bowl on the plate,False,max_rounds,25
+libero_goal_t8_r49,libero_goal,8,49,put the bowl on the plate,True,env,8
+libero_goal_t9_r1,libero_goal,9,1,put the wine bottle on the rack,False,max_rounds,25
+libero_goal_t9_r14,libero_goal,9,14,put the wine bottle on the rack,False,env,22
+libero_goal_t9_r16,libero_goal,9,16,put the wine bottle on the rack,False,env,23
+libero_goal_t9_r20,libero_goal,9,20,put the wine bottle on the rack,False,max_rounds,25
+libero_goal_t9_r27,libero_goal,9,27,put the wine bottle on the rack,False,env,25
+libero_goal_t9_r28,libero_goal,9,28,put the wine bottle on the rack,False,max_rounds,25
+libero_goal_t9_r29,libero_goal,9,29,put the wine bottle on the rack,False,max_rounds,25
+libero_goal_t9_r4,libero_goal,9,4,put the wine bottle on the rack,False,parse,25
+libero_goal_t9_r45,libero_goal,9,45,put the wine bottle on the rack,False,max_rounds,25
+libero_goal_t9_r46,libero_goal,9,46,put the wine bottle on the rack,False,max_rounds,25

@@ -1,0 +1,15 @@
+baseline g2clean, candidate t2; seeds 0, 1, 2, 3, 4, 5, 6, 7, 8; driver args equal
+libero (all seeds): n=720 (40 tasks)  g2clean 20/720 = 0.028  t2 44/720 = 0.061  diff +0.033 (+24 episodes)  discordant g2clean-only 15, t2-only 39
+    one-sided exact McNemar p (t2 better) = 0.001, (g2clean better) = 1.000; 90% task bootstrap [+0.011, +0.058]
+    extra: two-sided McNemar p = 0.001, 95% task bootstrap [+0.008, +0.062]
+libero_pro (all seeds): n=432 (154 tasks)  g2clean 11/432 = 0.025  t2 19/432 = 0.044  diff +0.019 (+8 episodes)  discordant g2clean-only 8, t2-only 16
+    one-sided exact McNemar p (t2 better) = 0.076, (g2clean better) = 0.968; 90% task bootstrap [+0.002, +0.036]
+    extra: two-sided McNemar p = 0.152, 95% task bootstrap [+0.000, +0.039]
+libero (fresh seeds 3, 4, 5, 6, 7, 8): n=480 (40 tasks)  g2clean 13/480 = 0.027  t2 34/480 = 0.071  diff +0.044 (+21 episodes)  discordant g2clean-only 8, t2-only 29
+    one-sided exact McNemar p (t2 better) = 0.000, (g2clean better) = 1.000; 90% task bootstrap [+0.017, +0.075]
+    extra: two-sided McNemar p = 0.001, 95% task bootstrap [+0.013, +0.081]
+libero_pro (fresh seeds 3, 4, 5, 6, 7, 8): n=288 (144 tasks)  g2clean 8/288 = 0.028  t2 14/288 = 0.049  diff +0.021 (+6 episodes)  discordant g2clean-only 6, t2-only 12
+    one-sided exact McNemar p (t2 better) = 0.119, (g2clean better) = 0.952; 90% task bootstrap [+0.000, +0.043]
+    extra: two-sided McNemar p = 0.238, 95% task bootstrap [-0.004, +0.047]
+ADOPTION TEST (LIBERO): PASS (one-sided p 0.001 < 0.1 or 90% CI low +0.011 > 0)
+PRO GUARD: ok (one-sided p for g2clean 0.968 < 0.1 or drop -8 > 7 episodes blocks)

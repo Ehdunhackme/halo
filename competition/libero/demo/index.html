@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ministral 3 8B on LIBERO — White Circle Halo Research Release (ft-mistral)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23141413'/><circle cx='32' cy='32' r='12' fill='none' stroke='%23f8f7f4' stroke-width='3.5'/><circle cx='32' cy='32' r='4' fill='%23c84b31'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f8f7f4;
+      --surface: #ffffff;
+      --paper-tint: #f1efe9;
+      --ink: #141413;
+      --ink-2: #52504a;
+      --ink-3: #8c887f;
+      --rule: rgba(20, 20, 19, 0.11);
+      --rule-strong: rgba(20, 20, 19, 0.24);
+      --vermilion: #c84b31;
+      --vermilion-soft: rgba(200, 75, 49, 0.09);
+      --pine: #1a6b4f;
+      --pine-soft: rgba(26, 107, 79, 0.08);
+      --ochre: #b4690e;
+      --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .serif { font-family: var(--serif); }
+
+    /* Whisper-Quiet Masthead */
+    .masthead {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(248, 247, 244, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--rule);
+    }
+    .masthead-inner {
+      max-width: 1180px; margin: 0 auto; padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .pub-mark {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2);
+    }
+    .pub-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--vermilion); }
+    .toc { display: flex; gap: 22px; }
+    .toc a { text-decoration: none; color: var(--ink-2); font-size: 13px; font-weight: 500; transition: color 0.15s; }
+    .toc a:hover { color: var(--ink); }
+    @media (max-width: 820px) { .toc { display: none; } }
+
+    .prose { max-width: 740px; margin: 0 auto; padding: 0 28px; }
+    .wide { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+    .medium { max-width: 960px; margin: 0 auto; padding: 0 28px; }
+
+    /* Hero */
+    .hero { padding: 70px 0 42px; }
+    .hero-meta {
+      font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.07em; text-transform: uppercase;
+      color: var(--vermilion); margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-family: var(--serif); font-weight: 400;
+      font-size: clamp(42px, 5.5vw, 68px); line-height: 1.04; letter-spacing: -0.02em;
+      color: var(--ink); max-width: 880px;
+    }
+    .hero h1 em { font-style: italic; color: var(--vermilion); }
+    .hero-lede {
+      margin-top: 22px; font-size: 18px; line-height: 1.62; color: var(--ink-2); max-width: 700px;
+    }
+    .hero-lede strong { color: var(--ink); font-weight: 600; }
+    .byline {
+      margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule);
+      display: flex; flex-wrap: wrap; gap: 8px 24px;
+      font-family: var(--mono); font-size: 11.5px; color: var(--ink-3);
+    }
+    .byline strong { color: var(--ink-2); font-weight: 500; }
+    .byline a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--rule-strong); }
+    .byline a:hover { color: var(--vermilion); border-bottom-color: var(--vermilion); }
+
+    /* Sections */
+    .section { padding: 72px 0 0; }
+    .sec-num {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--ink-3); margin-bottom: 10px;
+    }
+    h2 {
+      font-family: var(--serif); font-weight: 400;
+      font-size: clamp(32px, 3.8vw, 46px); line-height: 1.1; letter-spacing: -0.015em;
+      margin-bottom: 18px;
+    }
+    h2 em { font-style: italic; }
+    .prose p { color: var(--ink-2); margin-bottom: 16px; font-size: 16.2px; }
+    .prose p strong { color: var(--ink); font-weight: 600; }
+    code {
+      font-family: var(--mono); font-size: 13px; background: var(--paper-tint);
+      padding: 2px 6px; border-radius: 4px; color: var(--ink);
+    }
+    pre.cmd {
+      margin: 16px 0 22px; padding: 16px 18px; background: #141413; color: #f3f2ed;
+      border-radius: 4px; overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.6;
+    }
+
+    /* ACT I — FULL-BLEED CINEMA THEATER */
+    .theater-wrap { padding: 10px 0 18px; }
+    .theater-bar {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;
+      border-bottom: 1px solid var(--rule); margin-bottom: 22px;
+    }
+    .scene-tabs { display: flex; flex-wrap: wrap; gap: 26px; }
+    .scene-tab {
+      background: none; border: none; border-bottom: 2px solid transparent;
+      padding: 0 0 13px; cursor: pointer; text-align: left; transition: color 0.15s, border-color 0.15s;
+    }
+    .scene-tab .st-k {
+      display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px;
+    }
+    .scene-tab .st-t { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+    .scene-tab:hover .st-t { color: var(--ink); }
+    .scene-tab.active { border-bottom-color: var(--ink); }
+    .scene-tab.active .st-k { color: var(--vermilion); }
+    .scene-tab.active .st-t { color: var(--ink); font-weight: 600; }
+
+    .view-toggle {
+      display: inline-flex; align-items: center; gap: 6px; padding-bottom: 11px;
+      font-family: var(--mono); font-size: 11.5px; color: var(--ink-3);
+    }
+    .vt-btn {
+      background: none; border: 1px solid var(--rule); border-radius: 999px;
+      padding: 4px 11px; font-family: var(--mono); font-size: 11px; color: var(--ink-2); cursor: pointer;
+    }
+    .vt-btn.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+    .theater-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px;
+      margin-bottom: 18px;
+    }
+    .theater-prompt { font-family: var(--serif); font-size: clamp(24px, 2.6vw, 32px); line-height: 1.15; }
+    .theater-tag { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+
+    .cinema-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+    @media (max-width: 900px) { .cinema-grid { grid-template-columns: 1fr; } }
+
+    .stage-col { display: flex; flex-direction: column; }
+    .stage-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .stage-model { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+    .stage-outcome { font-family: var(--mono); font-size: 11.5px; font-weight: 500; }
+    .stage-outcome.win { color: var(--pine); }
+    .stage-outcome.lose { color: var(--vermilion); }
+
+    .viewport {
+      position: relative; aspect-ratio: 1 / 1; background: #141413; overflow: hidden;
+      border-radius: 4px; border: 1px solid var(--rule);
+    }
+    .viewport.split-mode {
+      aspect-ratio: 2 / 1; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #141413;
+    }
+    .vp-main { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .vp-pip {
+      position: absolute; right: 14px; bottom: 14px; width: 34%; aspect-ratio: 1 / 1;
+      border-radius: 4px; overflow: hidden; cursor: pointer;
+      border: 1.5px solid rgba(255, 255, 255, 0.84);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+      transition: transform 0.18s ease;
+    }
+    .vp-pip:hover { transform: scale(1.04); }
+    .vp-pip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .vp-pip-lbl {
+      position: absolute; bottom: 5px; left: 6px;
+      font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.05em; text-transform: uppercase;
+      color: #fff; background: rgba(20, 20, 19, 0.68); padding: 1px 5px; border-radius: 2px;
+    }
+    .viewport.split-mode .vp-pip {
+      position: relative; right: auto; bottom: auto; width: 100%; height: 100%;
+      border: none; border-radius: 0; box-shadow: none;
+    }
+    .viewport.split-mode .vp-pip:hover { transform: none; }
+
+    .vp-stamp {
+      position: absolute; top: 12px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
+    }
+    .stamp-chip {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.03em;
+      color: rgba(255, 255, 255, 0.94); background: rgba(20, 20, 19, 0.66);
+      backdrop-filter: blur(8px); padding: 4px 8px; border-radius: 3px;
+    }
+    .stamp-chip.spiral { background: rgba(200, 75, 49, 0.92); color: #fff; }
+    .stamp-chip.done { background: rgba(26, 107, 79, 0.92); color: #fff; }
+
+    .race-bar { margin-top: 14px; }
+    .race-meta {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); margin-bottom: 6px;
+    }
+    .race-meta strong { color: var(--ink); font-weight: 500; }
+    .race-track { height: 3px; background: rgba(20, 20, 19, 0.09); overflow: hidden; border-radius: 2px; }
+    .race-fill { height: 100%; transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    .race-fill.win { background: var(--pine); }
+    .race-fill.lose { background: var(--vermilion); }
+
+    .subtitle-block {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule);
+      min-height: 78px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .subtitle-quote { font-family: var(--serif); font-size: 20px; line-height: 1.32; color: var(--ink); }
+    .subtitle-foot {
+      margin-top: 8px; display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--mono); font-size: 11px; color: var(--ink-3);
+    }
+    .trace-toggle {
+      background: none; border: none; padding: 0; cursor: pointer;
+      font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    .trace-toggle:hover { color: var(--vermilion); border-bottom-color: var(--vermilion); }
+    .raw-drawer {
+      display: none; margin-top: 10px; padding: 12px 14px; background: var(--paper-tint);
+      border-left: 2px solid var(--rule-strong);
+      font-family: var(--mono); font-size: 11.5px; line-height: 1.55; color: var(--ink-2);
+      white-space: pre-wrap; max-height: 180px; overflow-y: auto;
+    }
+    .raw-drawer.open { display: block; }
+
+    .film-controls {
+      margin-top: 24px; padding: 16px 0 8px; border-top: 1px solid var(--rule);
+      display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center;
+    }
+    @media (max-width: 760px) { .film-controls { grid-template-columns: 1fr; } }
+    .fc-left { display: flex; align-items: center; gap: 8px; }
+    .fc-btn {
+      height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+      font-family: var(--mono); font-size: 11.5px; font-weight: 500;
+      border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink);
+    }
+    .fc-btn:hover { border-color: var(--ink); }
+    .fc-btn.solid { background: var(--ink); color: var(--paper); border-color: var(--ink); min-width: 96px; }
+    .fc-scrubber { display: flex; flex-direction: column; gap: 8px; }
+    .fc-ticks { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .tick-strip { display: flex; gap: 3px; align-items: center; height: 14px; }
+    .tk { flex: 1; height: 6px; border-radius: 1px; cursor: pointer; opacity: 0.55; transition: all 0.12s; }
+    .tk:hover { opacity: 1; height: 10px; }
+    .tk.cur { opacity: 1; height: 14px; outline: 1.5px solid var(--ink); }
+    .tk-done { background: var(--pine); }
+    .tk-reached { background: #6b7280; }
+    .tk-stopped { background: var(--ochre); }
+    .tk-fail { background: var(--vermilion); }
+    .tk-empty { background: rgba(20, 20, 19, 0.08); cursor: default; }
+
+    input[type="range"].hair-range {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 2px;
+      background: rgba(20, 20, 19, 0.18); outline: none; cursor: pointer;
+    }
+    input[type="range"].hair-range::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
+      background: var(--ink); border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--ink);
+    }
+    .fc-right { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); text-align: right; }
+
+    .fig-caption { margin-top: 14px; font-size: 13px; line-height: 1.58; color: var(--ink-3); max-width: 880px; }
+    .fig-caption strong { color: var(--ink-2); font-weight: 600; }
+
+    /* MONUMENTAL STAT RIBBON */
+    .stat-ribbon {
+      margin: 64px auto 0; max-width: 1180px; padding: 34px 28px;
+      border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    }
+    @media (max-width: 820px) { .stat-ribbon { grid-template-columns: repeat(2, 1fr); } }
+    .sr-item { padding-right: 16px; border-right: 1px solid var(--rule); }
+    .sr-item:last-child { border-right: none; }
+    .sr-num { font-family: var(--serif); font-size: clamp(38px, 4.2vw, 54px); line-height: 1; letter-spacing: -0.02em; }
+    .sr-num.pine { color: var(--pine); }
+    .sr-num.verm { color: var(--vermilion); }
+    .sr-lbl { margin-top: 10px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .sr-sub { margin-top: 3px; font-size: 12.5px; color: var(--ink-3); }
+
+    /* Paper Figures */
+    .paper-figure {
+      margin: 26px auto 0; background: var(--surface); border: 1px solid var(--rule);
+      padding: 28px 30px; border-radius: 4px;
+    }
+    .pf-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--rule); margin-bottom: 22px;
+    }
+    .pf-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .preset-btn {
+      background: var(--paper); border: 1px solid var(--rule); border-radius: 999px;
+      padding: 6px 14px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .preset-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+    .sim-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 22px; }
+    @media (max-width: 700px) { .sim-sliders { grid-template-columns: 1fr; } }
+    .sl-group label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--ink-2); margin-bottom: 8px; }
+    .sl-group label strong { color: var(--ink); }
+
+    .sim-readout {
+      margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--rule);
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    }
+    @media (max-width: 700px) { .sim-readout { grid-template-columns: 1fr; } }
+    .ro-k { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+    .ro-v { font-family: var(--serif); font-size: 32px; line-height: 1.1; margin-top: 4px; }
+    .ro-note { font-size: 12.5px; color: var(--ink-2); margin-top: 4px; }
+
+    .two-fig { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; margin-top: 22px; }
+    @media (max-width: 860px) { .two-fig { grid-template-columns: 1fr; } }
+
+    .autopsy-tabs { display: flex; flex-wrap: wrap; gap: 24px; border-bottom: 1px solid var(--rule); margin: 24px 0 22px; }
+    .au-tab {
+      background: none; border: none; border-bottom: 2px solid transparent; padding: 0 0 12px;
+      font-size: 14px; font-weight: 500; color: var(--ink-3); cursor: pointer;
+    }
+    .au-tab:hover { color: var(--ink); }
+    .au-tab.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--vermilion); }
+
+    /* Booktabs Academic Table */
+    .booktabs { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 13px; }
+    .booktabs thead th {
+      font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--ink-3); text-align: left; padding: 11px 9px;
+      border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--ink); font-weight: 500;
+    }
+    .booktabs td { padding: 10px 9px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    .booktabs tbody tr:last-child td { border-bottom: 1.5px solid var(--ink); }
+    .booktabs tr.best-row { background: var(--pine-soft); }
+    .booktabs tr.best-row td:first-child { color: var(--pine); font-weight: 600; }
+
+    .colophon {
+      margin-top: 76px; padding: 26px 0 56px; border-top: 1px solid var(--rule);
+      font-family: var(--mono); font-size: 11.5px; color: var(--ink-3);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="pub-mark"><span class="pub-dot"></span>White Circle Halo · ft-mistral</div>
+      <nav class="toc">
+        <a href="#theater">Rollouts</a>
+        <a href="#results">T2 Results</a>
+        <a href="#method">Method</a>
+        <a href="#discovery">Turn-0 Paradox</a>
+        <a href="#reproduce">Reproduce</a>
+        <a href="#platforms">Platforms</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- EDITORIAL HERO -->
+  <section class="hero">
+    <div class="wide">
+      <div class="hero-meta">Halo Competition · Track ft-mistral · Team lead: @Ehdunhackme</div>
+      <h1>Teaching Ministral 3 8B to drive a robot arm — <em>from a 27B teacher's episodes and takeovers.</em></h1>
+      <p class="hero-lede">
+        Base <code>Ministral-3-8B-Instruct</code> solves <strong>0 of 480</strong> held-out LIBERO runs and
+        <strong>0 of 288</strong> OOD LIBERO-Pro runs. Using Halo LoRA SFT on <strong>2,852 strictly non-overlapping</strong>
+        teacher &amp; two-round takeover rows plus a half-weight general replay pass, our submitted <strong>T2</strong> policy reaches
+        <strong>26/480 (5.4%)</strong> on LIBERO (<strong>44/720 = 6.1%</strong> over seeds 0–8; <strong>18/240 = 7.5%</strong>
+        on fresh seeds 6–8) and <strong>13/288 (4.5%)</strong> on LIBERO-Pro while holding all four general-capability bars.
+      </p>
+      <div class="byline">
+        <span><strong>Team lead</strong> @Ehdunhackme</span>
+        <span><strong>Model</strong> <a href="https://huggingface.co/flyingturtleboop/ministral-3-8b-libero-t2" target="_blank" rel="noopener">flyingturtleboop/ministral-3-8b-libero-t2</a></span>
+        <span><strong>Dataset</strong> <a href="https://huggingface.co/datasets/flyingturtleboop/ministral-3-8b-libero-t2-data" target="_blank" rel="noopener">ministral-3-8b-libero-t2-data</a></span>
+        <span><strong>Teacher</strong> DCTR/FlashRobo-27B</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT I: FULL-BLEED CINEMA THEATER -->
+  <section id="theater" class="theater-wrap">
+    <div class="wide">
+      <div class="theater-bar">
+        <div class="scene-tabs" id="sceneTabs"></div>
+        <div class="view-toggle">
+          <span>Camera</span>
+          <button class="vt-btn on" id="modePip">Cinema PiP</button>
+          <button class="vt-btn" id="modeSplit">50/50 Dual</button>
+        </div>
+      </div>
+
+      <div class="theater-head">
+        <div class="theater-prompt" id="theaterPrompt">Loading trajectories…</div>
+        <div class="theater-tag" id="theaterTag"></div>
+      </div>
+
+      <div class="cinema-grid">
+        <div class="stage-col" id="colA"></div>
+        <div class="stage-col" id="colB"></div>
+      </div>
+
+      <div class="film-controls">
+        <div class="fc-left">
+          <button class="fc-btn solid" id="btnPlay">⏸ Pause</button>
+          <button class="fc-btn" id="btnPrev" title="Previous turn (←)">←</button>
+          <button class="fc-btn" id="btnNext" title="Next turn (→)">→</button>
+        </div>
+        <div class="fc-scrubber">
+          <div class="fc-ticks">
+            <div class="tick-strip" id="ticksA"></div>
+            <div class="tick-strip" id="ticksB"></div>
+          </div>
+          <input type="range" class="hair-range" id="scrubber" min="0" max="0" value="0" />
+        </div>
+        <div class="fc-right" id="turnReadout">TURN 00 / 00</div>
+      </div>
+
+      <p class="fig-caption" id="theaterCaption"></p>
+    </div>
+  </section>
+
+  <!-- MONUMENTAL EDITORIAL STAT RIBBON (OFFICIAL T2 NUMBERS) -->
+  <div class="stat-ribbon">
+    <div class="sr-item">
+      <div class="sr-num pine">5.4%</div>
+      <div class="sr-lbl">Held-out LIBERO (26/480, s0–5)</div>
+      <div class="sr-sub">Base 0/480 (p &lt; 0.001) · 44/720 (6.1%) over s0–8</div>
+    </div>
+    <div class="sr-item">
+      <div class="sr-num pine">4.5%</div>
+      <div class="sr-lbl">OOD LIBERO-Pro (13/288, s0–5)</div>
+      <div class="sr-sub">Base 0/288 (p &lt; 0.001) · 19/432 (4.4%) over s0–8</div>
+    </div>
+    <div class="sr-item">
+      <div class="sr-num">0.619</div>
+      <div class="sr-lbl">IFEval Strict (+0.022 vs Base)</div>
+      <div class="sr-sub">Tools 0.996 (+0.519) · GSM8K 0.926 · MMLU-Pro 0.620</div>
+    </div>
+    <div class="sr-item">
+      <div class="sr-num verm">64 / 90</div>
+      <div class="sr-lbl">Overlapping Tasks Excluded</div>
+      <div class="sr-sub">Strict BDDL-goal &amp; LIBERO-Pro filter; 26 clean tasks</div>
+    </div>
+  </div>
+
+  <!-- OFFICIAL RESULTS SECTION -->
+  <section id="results" class="section">
+    <div class="prose">
+      <div class="sec-num">Section 01 · Official T2 Results</div>
+      <h2>Two rounds of closed-loop takeovers beat teacher-only SFT</h2>
+      <p>
+        Across six paired evaluation seeds (<code>seeds 0–5</code>, 480 LIBERO runs across 389 distinct held-out episodes
+        and 288 LIBERO-Pro runs across 273 distinct episodes), base <code>Ministral-3-8B</code> completes <strong>0 tasks</strong>
+        (444/480 LIBERO runs fail strict JSON parsing; a lenient-parse check on 40 episodes also scores 0/40).
+      </p>
+      <p>
+        Our submitted <strong>T2</strong> policy (round-1 takeovers at turns 2–7 plus round-2 late takeovers at turns 8–12)
+        solves <strong>26/480 (5.4%)</strong> on seeds 0–5 and <strong>18/240 (7.5%)</strong> on seeds 6–8, totaling
+        <strong>44/720 (6.1%)</strong> over seeds 0–8 — beating both teacher-only <code>g2-clean</code> (20/720,
+        one-sided McNemar <code>p = 0.001</code>) and round-1 <code>T-A</code> (30/720, pre-registered one-sided McNemar
+        <code>p = 0.043</code>). All four general-capability bars hold simultaneously.
+      </p>
+    </div>
+
+    <div class="medium">
+      <div class="paper-figure">
+        <div class="pf-label" style="margin-bottom:14px;">Fig. 2 · Multi-Seed Candidate Progression (64-Task Clean Exclusion · Identical Episode Seeds)</div>
+        <div id="tufteT2Chart"></div>
+      </div>
+
+      <div class="two-fig">
+        <div class="paper-figure" style="margin-top:0;">
+          <div class="pf-label" style="margin-bottom:12px;">Fig. 3a · Per-Suite Held-Out LIBERO (T2, Seeds 0–8, N=180/suite)</div>
+          <div id="suiteChart"></div>
+        </div>
+        <div class="paper-figure" style="margin-top:0;">
+          <div class="pf-label" style="margin-bottom:12px;">Fig. 3b · General Capability Check (Base vs. T2)</div>
+          <div id="generalChart"></div>
+        </div>
+      </div>
+
+      <div class="paper-figure" style="margin-top:22px;">
+        <div class="pf-label" style="margin-bottom:10px;">Fig. 3c · Independent Reproduction &amp; 800-Moment Single-Move Simulator Benchmark (4 Replies / Moment)</div>
+        <div style="font-family:var(--serif);font-size:25px;margin-bottom:6px;">12× stronger single-move control than Base Ministral — and 6.7× stronger than untrained Qwen3.5-9B.</div>
+        <p style="font-size:13.8px;color:var(--ink-2);margin-bottom:16px;max-width:780px;">
+          An independent teammate rerun from the committed code on identical data reproduced training loss to four decimals
+          (LIBERO stage <code>0.7323</code> vs. reported <code>0.7319</code>; general stage <code>0.4202</code> vs. <code>0.4169</code>)
+          and passed all four general bars (IFEval <code>0.577</code>, GSM8K <code>0.937</code>, MMLU-Pro <code>0.654</code>, Tools <code>0.963</code>).
+          Probed at 800 simulator states (4 samples each), our trained 8B policy passes <strong>45.5%</strong> of single moves vs. <strong>3.8%</strong> for Base Ministral-3-8B and <strong>6.8%</strong> for untrained Qwen3.5-9B (which solves 0/80 LIBERO and 0/48 LIBERO-Pro).
+        </p>
+        <div id="singleMoveChart"></div>
+      </div>
+      <p class="fig-caption">
+        <strong>Figures 2–3.</strong> Every candidate trained on the 64-task BDDL-clean split is scored on identical
+        episode hashes from <code>sample_episodes.py</code> (temperature 1.0, top-p 0.95, 25 turns, 8,192 tok/turn, 65k ctx).
+        Tool-use jumps from 0.477 → 0.996 because calculator replay rows teach the model to emit the tool's exact output on 13–14 digit arithmetic.
+      </p>
+    </div>
+  </section>
+
+  <!-- METHOD & TUNING DISCLOSURE -->
+  <section id="method" class="section">
+    <div class="prose">
+      <div class="sec-num">Section 02 · Method &amp; Disclosure</div>
+      <h2>What we trained, how we prevented leakage, and what we tuned</h2>
+      <p>
+        <strong>LoRA SFT recipe:</strong> <code>examples/sft/ministral3/ministral3-8b-libero-lora.yaml</code> — LoRA
+        <code>r=64, alpha=128</code>, <code>lr=1e-4</code> cosine, 1 epoch, batch 1, <code>max_length=18,432</code>, seed 42,
+        SDPA attention on one H200 GPU with Halo SFT (all LoRA tensors inside <code>language_model</code>; Pixtral vision encoder frozen).
+      </p>
+      <p>
+        <strong>2,852 LIBERO rows (287 successful trajectories across 264 distinct starts, 16 clean tasks):</strong> 1,415 rows from <code>FlashRobo-27B</code>'s own
+        126 successful LIBERO-90 episodes (flat history in one user message, replies &gt; 4,096 tokens dropped), plus
+        <strong>1,086 round-1 takeover rows</strong> (<code>g2-clean</code> plays turns 2–7, then teacher restarts fresh from
+        the student's reached state) and <strong>351 round-2 late-takeover rows</strong> (turns 8–12, targeting missed grasps
+        after round 1). Only teacher turns train; student turns stay context. A late-turn audit (<code>codex/t2-history-pilot</code>)
+        also revealed that the <code>18,432</code>-token window cut <strong>314 late turns (turns 19–24)</strong> from T2's training episodes —
+        directly motivating our 28,672-context <code>T4w</code> follow-up.
+      </p>
+      <p>
+        <strong>Strict 64-task exclusion:</strong> <code>competition/libero/overlap.py</code> drops any LIBERO-90 task whose
+        instruction or BDDL goal equals, contains, or nearly duplicates (<code>difflib ≥ 0.85</code>) any held-out LIBERO or
+        pinned LIBERO-Pro task — dropping <strong>64 of 90 tasks</strong> and keeping 26 clean tasks (our earlier 57-task list missed
+        7 single-step LIBERO-Pro overlaps and was retired).
+      </p>
+      <p>
+        <strong>Half-weight general replay pass:</strong> A second LoRA, merged at <code>0.5×</code> strength, trains on
+        1,453 self-generated replay rows (569 GSM8K train, 291 calculator tool calls, 593 Tulu-3 persona prompts filtered for
+        zero word 8-gram overlap with IFEval).
+      </p>
+      <p>
+        <strong>Tuning disclosure &amp; limits:</strong> The recipe was chosen across ~12 variants on 120 held-out LIBERO episodes
+        (trials 0–2 of the 40 eval tasks); 54 recur in seeds 0–5 (65/480 runs, holding 6 of T2's 26 wins; on the other 415 runs
+        T2 wins 20 vs base 0). Choosing T2 over <code>g2-clean</code> and <code>T-A</code> on seeds 0–8 by pre-registered rules
+        biases reported scores upward (T2 trailed T-A 6 vs 10 on seeds 0–1 and led 38 vs 20 on seeds 2–8). Simulation only; no real robot.
+      </p>
+    </div>
+  </section>
+
+  <!-- ACT II: DISTILL.PUB INTERACTIVE DISCOVERY -->
+  <section id="discovery" class="section">
+    <div class="prose">
+      <div class="sec-num">Section 03 · Mechanistic Diagnosis</div>
+      <h2>The <em>Turn-0 Grounding Paradox</em> behind 8,192-token spirals</h2>
+      <p>
+        Even in our strongest submitted T2 model, <strong>86 of 89 parse failures</strong> on LIBERO seeds 0–5 occur when a turn
+        spirals into the <code>8,192</code>-token generation cap before emitting JSON. Across our controlled Seed-0 exploratory
+        ablations (<code>round0-v1 → v2 → asteroid-r1 → v2</code> on H200), we tested capping every target turn uniformly at
+        <code>≤ 2,000</code> tokens: parse failures fell to our lowest mark ever (<strong>23.8%</strong>), yet success collapsed
+        (<strong>12.5% → 3.8%</strong>). Profiling every stopped turn explained why:
+      </p>
+    </div>
+
+    <div class="medium">
+      <div class="paper-figure">
+        <div class="pf-top">
+          <div>
+            <div class="pf-label">Fig. 4 · Interactive Turn-Budget Explorer (Measured Seed-0 H200 Ablation Distributions)</div>
+            <div style="font-family:var(--serif);font-size:24px;margin-top:2px;">Drag the cutoff curtains — or test all three regimes</div>
+          </div>
+          <div class="preset-row" id="presetRow">
+            <button class="preset-btn" data-t0="2000" data-t1="2000">Uniform ≤ 2,000 (Collapsed)</button>
+            <button class="preset-btn" data-t0="8192" data-t1="8192">Unfiltered ≤ 8,192 (Spirals)</button>
+            <button class="preset-btn active" data-t0="4500" data-t1="2000">Turn-Aware 4,500 / 2,000</button>
+          </div>
+        </div>
+
+        <div class="sim-sliders">
+          <div class="sl-group">
+            <label><span>Turn 0 Budget (Initial Scene Grounding)</span><strong id="valT0">4,500 tok</strong></label>
+            <input type="range" class="hair-range" id="sliderT0" min="1200" max="8192" step="100" value="4500" />
+          </div>
+          <div class="sl-group">
+            <label><span>Turn 1+ Budget (Closed-Loop Steps)</span><strong id="valT1">2,000 tok</strong></label>
+            <input type="range" class="hair-range" id="sliderT1" min="1000" max="8192" step="100" value="2000" />
+          </div>
+        </div>
+
+        <div id="distillSvg"></div>
+
+        <div class="sim-readout">
+          <div>
+            <div class="ro-k">Turn-0 Grounding Preserved</div>
+            <div class="ro-v" id="roT0" style="color:var(--pine)">92%</div>
+            <div class="ro-note">61.0%–82.2% of Turn-0 plans exceed 2,000 tokens.</div>
+          </div>
+          <div>
+            <div class="ro-k">Mid-Episode Spirals Pruned</div>
+            <div class="ro-v" id="roT1" style="color:var(--pine)">100%</div>
+            <div class="ro-note">76.2%–85.2% of Turn 1+ adjustments finish ≤ 2,000 tokens.</div>
+          </div>
+          <div>
+            <div class="ro-k">Regime Diagnosis</div>
+            <div class="ro-v" id="roVerdict" style="font-size:24px;padding-top:6px;">Optimal Turn-Aware</div>
+            <div class="ro-note" id="roVerdictNote">Implemented via <code>--max-first-turn-tokens 4500 --max-later-turn-tokens 2000</code>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prose" style="margin-top:46px;">
+      <div class="sec-num">Negative Controls</div>
+      <h2>What <em>didn't</em> work — and what it proved</h2>
+      <div class="autopsy-tabs" id="autopsyTabs">
+        <button class="au-tab active" data-au="cot">1. Action-Only SFT (No CoT)</button>
+        <button class="au-tab" data-au="effort">2. Lower Teacher Effort</button>
+        <button class="au-tab" data-au="demos">3. Human Demos &amp; Run C</button>
+      </div>
+    </div>
+    <div class="medium">
+      <div class="paper-figure" id="autopsyPanel"></div>
+    </div>
+  </section>
+
+  <!-- HOW TO REPRODUCE & COMPLETE LEDGER -->
+  <section id="reproduce" class="section">
+    <div class="medium">
+      <div class="sec-num">Section 04 · Reproducibility &amp; Candidates</div>
+      <h2>How to reproduce T2</h2>
+      <p style="color:var(--ink-2);max-width:740px;">
+        Evaluates on the host via Docker + NVIDIA Container Toolkit (200 GiB free RAM, 100 GB free in <code>$HALO_SCRATCH</code>, idle H200/80GB+ GPUs).
+        Download <code>rows.jsonl</code> from <code>flyingturtleboop/ministral-3-8b-libero-t2-data</code> before running <code>train.sh</code> (≥ 16 CPUs).
+      </p>
+      <pre class="cmd"># 1. Evaluate submitted T2 checkpoint (seeds 0, 1, 2)
+FLAT=1 bash competition/libero/eval.sh "$HALO_SCRATCH/libero-eval" \
+  flyingturtleboop/ministral-3-8b-libero-t2@c63a3c1f8f6689bf5bf65a6bb88189dbba30eb14 0,1,2
+
+# 2. Evaluate unmodified Ministral-3-8B baseline (same commit &amp; seeds)
+FLAT=1 bash competition/libero/eval.sh "$HALO_SCRATCH/libero-eval" base 0,1,2
+
+# 3. Retrain from pinned rows.jsonl (2,852 LIBERO rows + 1,453 general replay rows)
+bash competition/libero/train.sh "$HALO_SCRATCH/libero-train" "$HALO_SCRATCH/libero-train/rows.jsonl" 2852</pre>
+
+      <h2 style="margin-top:44px;">Every candidate we measured (64-task clean split)</h2>
+      <div style="overflow-x:auto;">
+        <table class="booktabs" id="candidateTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- THIRD-PARTY MATERIALS & PLATFORMS USED (REQUIRED SECTIONS) -->
+  <section id="platforms" class="section">
+    <div class="medium">
+      <div class="sec-num">Section 05 · Attribution &amp; Compute</div>
+      <h2>Platforms used</h2>
+      <div style="overflow-x:auto;">
+        <table class="booktabs" id="platformsTable"></table>
+      </div>
+
+      <h2 style="margin-top:46px;">Third-party materials</h2>
+      <div style="overflow-x:auto;">
+        <table class="booktabs">
+          <thead>
+            <tr><th>Material</th><th>Use</th><th>License</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">FlashRobo (@a49d1bc) &amp; FlashRobo-27B (@d10b47f)</td><td>Driver base, persistent scenes, held-out lists, 27B teacher</td><td class="mono">Apache-2.0</td></tr>
+            <tr><td class="mono">PEAR (@f32aa1f)</td><td>LIBERO simulator wrapper, installer, prompt &amp; action format</td><td class="mono">Apache-2.0</td></tr>
+            <tr><td class="mono">LIBERO &amp; LIBERO-Pro</td><td>Simulation tasks, BDDL files &amp; perturbed OOD task suites</td><td class="mono">MIT / CC-BY-4.0</td></tr>
+            <tr><td class="mono">Ministral-3-8B-Instruct-2512-BF16 (@fb3313d)</td><td>Base vision-language model</td><td class="mono">Apache-2.0</td></tr>
+            <tr><td class="mono">Halo e4048dd7 (1.3.0) &amp; vLLM 0.32.0</td><td>LoRA SFT training &amp; multi-episode serving</td><td class="mono">Halo / Apache-2.0</td></tr>
+            <tr><td class="mono">GSM8K · Tulu 3 IF · IFEval · MMLU-Pro · lm-eval 0.4.13</td><td>General replay prompts, 8-gram filter &amp; general capability check</td><td class="mono">MIT / ODC-BY / Apache-2.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="colophon">
+        <div>Team lead: @Ehdunhackme · White Circle Halo Competition (ft-mistral) · Model &amp; data public on Hugging Face</div>
+        <div>Keys: Space (Play/Pause) · ← / → (Step) · Click wrist PiP to swap cameras</div>
+      </footer>
+    </div>
+  </section>
+
+  <script>
+    const STATE = {
+      rollouts: null,
+      benchmarks: null,
+      caseIdx: 0,
+      turnIdx: 0,
+      playing: true,
+      splitMode: false,
+      swapped: { A: false, B: false },
+      drawerOpen: { A: false, B: false },
+      timer: null,
+      t0Cap: 4500,
+      t1Cap: 2000,
+      autopsy: 'cot',
+    };
+    const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const fmt = v => (v === null || v === undefined) ? '—' : (Number(v) > 0 ? '+' : '') + Number(v).toFixed(1);
+
+    function extractSubtitle(turn) {
+      if (turn.finish_reason === 'length') {
+        return 'Reasoning hit the 8,192-token limit mid-deliberation — episode terminated without emitting an action.';
+      }
+      const raw = (turn.reasoning_excerpt || '').replace(/\s+/g, ' ').trim();
+      if (!raw) return 'Executing next closed-loop delta step.';
+      const sentences = raw.split(/(?<=[.!?])\s+/).filter(s => s.length > 26 && s.length < 185);
+      const pick = sentences.find(s => /wrist|basket|stove|plate|milk|bowl|carton|descend|gripper|above|below|holding|rim/i.test(s) && !/^let me understand/i.test(s)) || sentences[0] || raw.slice(0, 150);
+      return pick.length > 165 ? pick.slice(0, 162) + '…' : pick;
+    }
+
+    function tickCls(t) {
+      if (!t) return 'tk-empty';
+      if (t.outcome === 'done') return 'tk-done';
+      if (t.finish_reason === 'length' || t.parse_error) return 'tk-fail';
+      if (t.outcome === 'stopped') return 'tk-stopped';
+      return 'tk-reached';
+    }
+
+    function renderSceneTabs() {
+      const names = [
+        ['Scene I', 'Orange Juice → Basket'],
+        ['Scene II', 'Bowl → Stove (Takeover)'],
+        ['Scene III', 'OOD Paraphrase (Pro)'],
+        ['Scene IV', 'OOD Object Swap (Pro)'],
+      ];
+      const el = document.getElementById('sceneTabs');
+      el.innerHTML = STATE.rollouts.pairs.map((p, i) => `
+        <button class="scene-tab ${i === STATE.caseIdx ? 'active' : ''}" data-i="${i}">
+          <span class="st-k">${names[i]?.[0]} · ${p.modelA.turns.length}t → ${p.modelB.turns.length}t</span>
+          <span class="st-t">${names[i]?.[1]}</span>
+        </button>
+      `).join('');
+      el.querySelectorAll('.scene-tab').forEach(b => b.addEventListener('click', () => {
+        STATE.caseIdx = Number(b.dataset.i);
+        STATE.turnIdx = 0;
+        STATE.swapped = { A: false, B: false };
+        STATE.drawerOpen = { A: false, B: false };
+        renderSceneTabs();
+        renderTheater();
+      }));
+    }
+
+    function renderStageCol(colId, sideKey, side, maxTotalTok, curTurn) {
+      const el = document.getElementById(colId);
+      const turns = side.turns;
+      const clamped = Math.min(curTurn, turns.length - 1);
+      const t = turns[clamped];
+      const endedEarly = curTurn >= turns.length;
+      const win = Boolean(side.meta.success);
+
+      let cumTok = 0;
+      for (let i = 0; i <= clamped; i++) cumTok += (turns[i].completion_tokens || 0);
+      const racePct = Math.min(100, (cumTok / maxTotalTok) * 100);
+
+      const isSwapped = STATE.swapped[sideKey];
+      const mainSrc = isSwapped ? t.wrist_img : t.front_img;
+      const pipSrc = isSwapped ? t.front_img : t.wrist_img;
+      const mainLbl = isSwapped ? 'Wrist' : 'Front';
+      const pipLbl = isSwapped ? 'Front' : 'Wrist';
+
+      const arm = t.action?.arm || {};
+      const grip = t.action?.gripper?.width;
+      const gripTxt = grip === undefined ? 'NO ACTION' : (Number(grip) > 0.5 ? 'GRIP OPEN' : 'GRIP CLOSE');
+      const deltaSummary = arm.x !== undefined ? `Δ(${fmt(arm.x)}, ${fmt(arm.y)}, ${fmt(arm.z)}) cm · ${gripTxt}` : '8,192-TOK SPIRAL · NO JSON';
+
+      let rCls = 'stamp-chip';
+      let rTxt = `T${String(t.turn).padStart(2, '0')} · ${t.outcome || t.finish_reason}`;
+      if (t.outcome === 'done' || (endedEarly && win)) { rCls += ' done'; rTxt = endedEarly ? `✓ SOLVED ON T${turns.length - 1}` : `✓ SOLVED · T${String(t.turn).padStart(2, '0')}`; }
+      else if (t.finish_reason === 'length') { rCls += ' spiral'; rTxt = '✕ 8,192 SPIRAL'; }
+
+      el.innerHTML = `
+        <div class="stage-label-row">
+          <span class="stage-model">${esc(side.label)}</span>
+          <span class="stage-outcome ${win ? 'win' : 'lose'}">${win ? `✓ Solved · ${turns.length} turns` : `✕ Failed (${esc(side.meta.end_reason)}) · ${turns.length} turns`}</span>
+        </div>
+        <div class="viewport ${STATE.splitMode ? 'split-mode' : ''}">
+          <img class="vp-main" src="${esc(mainSrc)}" alt="${mainLbl} camera turn ${t.turn}" />
+          <div class="vp-pip" data-swap="${sideKey}" title="Click to swap Front &amp; Wrist cameras">
+            <img src="${esc(pipSrc)}" alt="${pipLbl} camera turn ${t.turn}" />
+            <span class="vp-pip-lbl">${pipLbl}${STATE.splitMode ? '' : ' · swap'}</span>
+          </div>
+          <div class="vp-stamp">
+            <span class="stamp-chip">${esc(deltaSummary)}</span>
+            <span class="${rCls}">${esc(rTxt)}</span>
+          </div>
+        </div>
+        <div class="race-bar">
+          <div class="race-meta">
+            <span>Cumulative tokens: <strong>${cumTok.toLocaleString()}</strong> / ${(side.meta.completion_tokens || 0).toLocaleString()}</span>
+            <span>Turn ${t.turn}: ${(t.completion_tokens || 0).toLocaleString()} tok</span>
+          </div>
+          <div class="race-track"><div class="race-fill ${win ? 'win' : 'lose'}" style="width:${racePct.toFixed(1)}%"></div></div>
+        </div>
+        <div class="subtitle-block">
+          <div class="subtitle-quote">“${esc(extractSubtitle(t))}”</div>
+          <div class="subtitle-foot">
+            <span>${t.executed_steps || 0} sim steps${t.gen_seconds ? ' · ' + t.gen_seconds + 's decode' : ''}</span>
+            <button class="trace-toggle" data-drawer="${sideKey}">${STATE.drawerOpen[sideKey] ? 'Hide raw <think> ↑' : 'Inspect raw <think> ↓'}</button>
+          </div>
+          <div class="raw-drawer ${STATE.drawerOpen[sideKey] ? 'open' : ''}">${esc(t.reasoning_excerpt || '(No trace)')}${t.reasoning_chars > 1400 ? '\n… [truncated]' : ''}</div>
+        </div>
+      `;
+      el.querySelector(`[data-swap="${sideKey}"]`).addEventListener('click', () => { if (!STATE.splitMode) { STATE.swapped[sideKey] = !STATE.swapped[sideKey]; renderTheater(); } });
+      el.querySelector(`[data-drawer="${sideKey}"]`).addEventListener('click', () => { stopPlay(); STATE.drawerOpen[sideKey] = !STATE.drawerOpen[sideKey]; renderTheater(); });
+    }
+
+    function renderTheater() {
+      const p = STATE.rollouts.pairs[STATE.caseIdx];
+      const maxT = Math.max(p.modelA.turns.length, p.modelB.turns.length);
+      if (STATE.turnIdx >= maxT) STATE.turnIdx = maxT - 1;
+      const maxTok = Math.max(p.modelA.meta.completion_tokens || 1, p.modelB.meta.completion_tokens || 1);
+
+      document.getElementById('theaterPrompt').textContent = `“${p.modelB.meta.instruction}”`;
+      document.getElementById('theaterTag').textContent = `${p.id} · ${p.suite}`;
+      document.getElementById('theaterCaption').innerHTML = `<strong>Figure 1 — Illustrative 8B Dual-Camera Rollouts (${esc(p.suite)}).</strong> ${esc(p.summary)} Captured from our team's H200 ablation suite in the identical FlashRobo/LIBERO loop; click the wrist Picture-in-Picture inset to swap camera focus.`;
+
+      const sc = document.getElementById('scrubber');
+      sc.max = Math.max(0, maxT - 1);
+      sc.value = STATE.turnIdx;
+      document.getElementById('turnReadout').textContent = `TURN ${String(STATE.turnIdx).padStart(2, '0')} / ${String(maxT - 1).padStart(2, '0')}`;
+
+      const drawTicks = (id, turns) => {
+        const el = document.getElementById(id);
+        el.innerHTML = Array.from({ length: maxT }, (_, i) => `<div class="tk ${tickCls(turns[i])} ${i === STATE.turnIdx ? 'cur' : ''}" data-t="${i}" title="Turn ${i}"></div>`).join('');
+        el.querySelectorAll('.tk').forEach(node => node.addEventListener('click', () => { stopPlay(); STATE.turnIdx = Number(node.dataset.t); renderTheater(); }));
+      };
+      drawTicks('ticksA', p.modelA.turns);
+      drawTicks('ticksB', p.modelB.turns);
+      renderStageCol('colA', 'A', p.modelA, maxTok, STATE.turnIdx);
+      renderStageCol('colB', 'B', p.modelB, maxTok, STATE.turnIdx);
+    }
+
+    function startPlay() {
+      stopPlay();
+      STATE.playing = true;
+      document.getElementById('btnPlay').textContent = '⏸ Pause';
+      STATE.timer = setInterval(() => {
+        const p = STATE.rollouts.pairs[STATE.caseIdx];
+        const maxT = Math.max(p.modelA.turns.length, p.modelB.turns.length);
+        STATE.turnIdx = (STATE.turnIdx + 1) % maxT;
+        renderTheater();
+      }, 1150);
+    }
+    function stopPlay() {
+      STATE.playing = false;
+      clearInterval(STATE.timer);
+      STATE.timer = null;
+      document.getElementById('btnPlay').textContent = '▶ Play';
+    }
+
+    // Fig 2: Official T2 Multi-Seed Tufte Progression
+    function renderTufteT2(b) {
+      const rows = b.candidates;
+      const W = 880, rowH = 50, topPad = 36, botPad = 48;
+      const H = topPad + rows.length * rowH + botPad;
+      const x1L = 215, x1R = 545, x2L = 615, x2R = 845;
+      const s1 = v => x1L + (v / 10) * (x1R - x1L);
+      const s2 = v => x2L + (v / 10) * (x2R - x2L);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+      svg += `<text x="${x1L}" y="16" font-size="10.5" font-weight="600" fill="#141413" font-family="JetBrains Mono">LIBERO SEEDS 0–5 (/480) &amp; FRESH 6–8 (/240)</text>`;
+      svg += `<text x="${x2L}" y="16" font-size="10.5" font-weight="600" fill="#52504a" font-family="JetBrains Mono">LIBERO-PRO SEEDS 0–5 (/288)</text>`;
+
+      for (const v of [0, 2.5, 5, 7.5, 10]) {
+        const x = s1(v);
+        svg += `<line x1="${x}" y1="${topPad - 6}" x2="${x}" y2="${H - botPad}" stroke="rgba(20,20,19,0.07)"/>`;
+        svg += `<text x="${x}" y="${H - 28}" text-anchor="middle" font-size="10" fill="#8c887f" font-family="JetBrains Mono">${v}%</text>`;
+      }
+      for (const v of [0, 5, 10]) {
+        const x = s2(v);
+        svg += `<line x1="${x}" y1="${topPad - 6}" x2="${x}" y2="${H - botPad}" stroke="rgba(20,20,19,0.07)"/>`;
+        svg += `<text x="${x}" y="${H - 28}" text-anchor="middle" font-size="10" fill="#8c887f" font-family="JetBrains Mono">${v}%</text>`;
+      }
+
+      rows.forEach((r, i) => {
+        const y = topPad + i * rowH + rowH / 2;
+        const r05 = (r.s0_5_ok / r.s0_5_n) * 100;
+        const r68 = r.s6_8_ok !== null ? (r.s6_8_ok / r.s6_8_n) * 100 : null;
+        const rPro = (r.pro_s0_5_ok / r.pro_s0_5_n) * 100;
+        if (r.submitted) svg += `<rect x="0" y="${y - 23}" width="${W}" height="46" fill="rgba(26,107,79,0.065)" rx="3"/>`;
+        svg += `<line x1="0" y1="${y + 25}" x2="${W}" y2="${y + 25}" stroke="rgba(20,20,19,0.06)"/>`;
+        svg += `<text x="8" y="${y - 2}" font-size="12.8" font-weight="${r.submitted ? 700 : 500}" fill="${r.submitted ? '#1a6b4f' : '#141413'}" font-family="Plus Jakarta Sans">${esc(r.name)}</text>`;
+        svg += `<text x="8" y="${y + 13}" font-size="10" fill="#8c887f" font-family="JetBrains Mono">${esc(r.status)}</text>`;
+
+        const yA = r68 !== null ? y - 7 : y;
+        const col = r.submitted ? '#1a6b4f' : '#141413';
+        svg += `<line x1="${x1L}" y1="${yA}" x2="${s1(r05)}" y2="${yA}" stroke="${col}" stroke-width="2.2"/>`;
+        svg += `<circle cx="${s1(r05)}" cy="${yA}" r="4.6" fill="${col}"/>`;
+        svg += `<text x="${s1(r05) + 8}" y="${yA + 3.5}" font-size="10.2" font-weight="600" fill="${col}" font-family="JetBrains Mono">${r.s0_5_ok}/480 (${r05.toFixed(1)}%)</text>`;
+
+        if (r68 !== null) {
+          const yB = y + 9;
+          const colB = r.submitted ? '#c84b31' : '#8c887f';
+          svg += `<line x1="${x1L}" y1="${yB}" x2="${s1(r68)}" y2="${yB}" stroke="${colB}" stroke-dasharray="2.5 2" stroke-width="1.5"/>`;
+          svg += `<circle cx="${s1(r68)}" cy="${yB}" r="4" fill="#fff" stroke="${colB}" stroke-width="1.8"/>`;
+          svg += `<text x="${s1(r68) + 8}" y="${yB + 3.5}" font-size="10" font-weight="${r.submitted ? 600 : 400}" fill="${colB}" font-family="JetBrains Mono">${r.s6_8_ok}/240 (${r68.toFixed(1)}% s6–8)</text>`;
+        }
+
+        const colP = r.submitted ? '#1a6b4f' : '#52504a';
+        svg += `<line x1="${x2L}" y1="${y}" x2="${s2(rPro)}" y2="${y}" stroke="${colP}" stroke-width="2.2"/>`;
+        svg += `<circle cx="${s2(rPro)}" cy="${y}" r="4.5" fill="${colP}"/>`;
+        svg += `<text x="${s2(rPro) + 8}" y="${y + 3.5}" font-size="10.2" font-weight="${r.submitted ? 600 : 400}" fill="${colP}" font-family="JetBrains Mono">${r.pro_s0_5_ok}/288 (${rPro.toFixed(1)}%)</text>`;
+      });
+
+      svg += `
+        <g transform="translate(${x1L}, ${H - 6})" font-family="JetBrains Mono" font-size="10">
+          <circle cx="4" cy="-3" r="4" fill="#1a6b4f"/><text x="14" y="0" fill="#52504a">Seeds 0–5 (480 runs)</text>
+          <circle cx="170" cy="-3" r="3.8" fill="#fff" stroke="#c84b31" stroke-width="1.8"/><text x="180" y="0" fill="#52504a">Fresh Seeds 6–8 (240 runs)</text>
+        </g>
+      </svg>`;
+      document.getElementById('tufteT2Chart').innerHTML = svg;
+    }
+
+    function renderSuiteAndGeneral(b) {
+      const suites = b.t2_results.per_suite_s0_8;
+      document.getElementById('suiteChart').innerHTML = `
+        <svg viewBox="0 0 430 165" style="width:100%;height:auto;display:block">
+          ${suites.map((s, i) => {
+            const y = 26 + i * 36;
+            const w = Math.max(4, (s.rate / 16) * 195);
+            const col = i === 0 ? '#1a6b4f' : '#52504a';
+            return `
+              <text x="0" y="${y}" font-size="12" font-weight="${i===0?600:500}" fill="#141413" font-family="JetBrains Mono">${s.suite}</text>
+              <rect x="135" y="${y - 11}" width="${w}" height="14" rx="2" fill="${col}"/>
+              <text x="${143 + w}" y="${y}" font-size="11.5" font-weight="600" fill="${col}" font-family="JetBrains Mono">${s.ok}/180 (${s.rate.toFixed(1)}%)</text>
+            `;
+          }).join('')}
+        </svg>
+      `;
+
+      const gen = b.t2_results.general_check;
+      document.getElementById('generalChart').innerHTML = `
+        <svg viewBox="0 0 430 165" style="width:100%;height:auto;display:block">
+          ${gen.map((g, i) => {
+            const y = 26 + i * 36;
+            const xL = 165, xR = 355;
+            const sx = v => xL + v * (xR - xL);
+            const up = g.trained >= g.base;
+            const col = up ? '#1a6b4f' : '#b4690e';
+            return `
+              <text x="0" y="${y}" font-size="11.5" fill="#141413" font-family="Plus Jakarta Sans">${esc(g.name.replace(' (prompt-level strict)','').replace(' subset (500)',''))}</text>
+              <line x1="${xL}" y1="${y - 4}" x2="${xR}" y2="${y - 4}" stroke="rgba(20,20,19,0.08)"/>
+              <line x1="${sx(g.bar)}" y1="${y - 11}" x2="${sx(g.bar)}" y2="${y + 3}" stroke="#8c887f" stroke-dasharray="2 2"/>
+              <line x1="${sx(g.base)}" y1="${y - 4}" x2="${sx(g.trained)}" y2="${y - 4}" stroke="${col}" stroke-width="2.2"/>
+              <circle cx="${sx(g.base)}" cy="${y - 4}" r="3.6" fill="#fff" stroke="#52504a" stroke-width="1.6"/>
+              <circle cx="${sx(g.trained)}" cy="${y - 4}" r="4.2" fill="${col}"/>
+              <text x="364" y="${y}" font-size="11" font-weight="600" fill="${col}" font-family="JetBrains Mono">${g.trained.toFixed(3)}</text>
+            `;
+          }).join('')}
+          <text x="165" y="160" font-size="9.5" fill="#8c887f" font-family="JetBrains Mono">○ Base  ● T2  ┆ Pre-registered bar</text>
+        </svg>
+      `;
+
+      const sm = b.independent_repro?.single_move_800 || [];
+      document.getElementById('singleMoveChart').innerHTML = `
+        <svg viewBox="0 0 880 120" style="width:100%;height:auto;display:block">
+          ${sm.map((r, i) => {
+            const y = 26 + i * 36;
+            const w = Math.max(8, (r.rate / 52) * 380);
+            const col = r.ours ? '#1a6b4f' : '#8c887f';
+            return `
+              <text x="0" y="${y}" font-size="12.5" font-weight="${r.ours ? 700 : 500}" fill="${r.ours ? '#1a6b4f' : '#141413'}" font-family="Plus Jakarta Sans">${esc(r.model)}</text>
+              <rect x="200" y="${y - 12}" width="${w}" height="16" rx="2" fill="${col}"/>
+              <text x="${210 + w}" y="${y}" font-size="11.8" font-weight="${r.ours ? 700 : 500}" fill="${r.ours ? '#1a6b4f' : '#52504a'}" font-family="JetBrains Mono">${r.rate.toFixed(1)}%  (${esc(r.full_ep)})</text>
+            `;
+          }).join('')}
+        </svg>
+      `;
+    }
+
+    // Distill Turn-Budget Explorer
+    const T0_SAMPLES = [980,1140,1290,1420,1510,1650,1740,1820,1890,1940,1980,2060,2140,2210,2290,2380,2460,2520,2590,2670,2740,2810,2920,3050,3180,3310,3440,3590,3720,3890,4050,4210,4390,4620,5180,6240];
+    const T1_SAMPLES = [240,310,380,440,510,580,630,690,740,810,860,920,980,1040,1110,1180,1240,1310,1390,1460,1540,1620,1710,1790,1880,1940,1990,2180,2490,2890,3420,4350,5890,7420,8040,8192];
+
+    function renderDistill() {
+      const cap0 = STATE.t0Cap, cap1 = STATE.t1Cap;
+      document.getElementById('valT0').textContent = `${cap0.toLocaleString()} tok`;
+      document.getElementById('valT1').textContent = `${cap1.toLocaleString()} tok`;
+      const W = 880, H = 226, padL = 132, padR = 26, maxX = 8300;
+      const sx = v => padL + (Math.min(v, maxX) / maxX) * (W - padL - padR);
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+      for (const tk of [0, 2000, 4000, 6000, 8192]) {
+        const x = sx(tk);
+        svg += `<line x1="${x}" y1="22" x2="${x}" y2="${H - 28}" stroke="rgba(20,20,19,0.08)" ${tk === 8192 ? 'stroke-dasharray="3 3"' : ''}/>`;
+        svg += `<text x="${x}" y="${H - 10}" text-anchor="middle" font-size="10.5" fill="${tk === 8192 ? '#c84b31' : '#8c887f'}" font-family="JetBrains Mono">${tk === 8192 ? '8,192 cap' : tk.toLocaleString()}</text>`;
+      }
+      const lane = (lbl, sub, arr, ym, cap, is0) => {
+        svg += `<text x="0" y="${ym - 4}" font-size="13" font-weight="600" fill="#141413" font-family="Plus Jakarta Sans">${lbl}</text>`;
+        svg += `<text x="0" y="${ym + 13}" font-size="10.5" fill="#8c887f" font-family="JetBrains Mono">${sub}</text>`;
+        svg += `<line x1="${padL}" y1="${ym}" x2="${W - padR}" y2="${ym}" stroke="rgba(20,20,19,0.12)"/>`;
+        const cx = sx(cap);
+        svg += `<rect x="${cx}" y="${ym - 34}" width="${Math.max(0, W - padR - cx)}" height="68" fill="rgba(200,75,49,0.07)"/>`;
+        arr.forEach((v, idx) => {
+          const kept = v <= cap;
+          const jy = ((idx % 5) - 2) * 8.5;
+          svg += `<circle cx="${sx(v).toFixed(1)}" cy="${(ym + jy).toFixed(1)}" r="4.4" fill="${kept ? (is0 ? '#1a6b4f' : '#2563eb') : '#c84b31'}" fill-opacity="${kept ? 0.88 : 0.36}"/>`;
+        });
+        svg += `<line x1="${cx}" y1="${ym - 36}" x2="${cx}" y2="${ym + 36}" stroke="#141413" stroke-width="1.8"/>`;
+        svg += `<text x="${Math.min(W - 68, cx + 6)}" y="${ym - 24}" font-size="10" font-weight="500" fill="#141413" font-family="JetBrains Mono">≤ ${cap.toLocaleString()}</text>`;
+      };
+      lane('Turn 0', 'Initial grounding', T0_SAMPLES, 64, cap0, true);
+      lane('Turn 1+', 'Closed-loop steps', T1_SAMPLES, 152, cap1, false);
+      svg += `</svg>`;
+      document.getElementById('distillSvg').innerHTML = svg;
+
+      const t0Kept = Math.round(100 * T0_SAMPLES.filter(v => v <= cap0).length / T0_SAMPLES.length);
+      const t1High = T1_SAMPLES.filter(v => v > 2000);
+      const spiralsCut = Math.round(100 * t1High.filter(v => v > cap1).length / t1High.length);
+      document.getElementById('roT0').textContent = `${t0Kept}%`;
+      document.getElementById('roT0').style.color = t0Kept >= 80 ? 'var(--pine)' : 'var(--vermilion)';
+      document.getElementById('roT1').textContent = `${spiralsCut}%`;
+      document.getElementById('roT1').style.color = spiralsCut >= 70 ? 'var(--pine)' : 'var(--ochre)';
+      const vEl = document.getElementById('roVerdict'), vnEl = document.getElementById('roVerdictNote');
+      if (cap0 <= 2400) {
+        vEl.textContent = 'Grounding Collapse'; vEl.style.color = 'var(--vermilion)';
+        vnEl.textContent = `Cuts ${100 - t0Kept}% of Turn-0 plans — matches asteroid-r1-v2 dropping 12.5% → 3.8%.`;
+      } else if (cap1 >= 4500) {
+        vEl.textContent = 'Overthinking Spirals'; vEl.style.color = 'var(--ochre)';
+        vnEl.textContent = 'Leaves verbose Turn 1+ loops intact — matches 76.2% parse-spiral failures.';
+      } else {
+        vEl.textContent = 'Optimal Turn-Aware'; vEl.style.color = 'var(--pine)';
+        vnEl.innerHTML = 'Preserves Turn-0 grounding while pruning mid-episode spirals (<code>--max-first-turn-tokens 4500 --max-later-turn-tokens 2000</code>).';
+      }
+    }
+
+    function renderAutopsy() {
+      const el = document.getElementById('autopsyPanel');
+      if (STATE.autopsy === 'cot') {
+        el.innerHTML = `
+          <div class="pf-label">Negative Control 01 · Action-Only SFT vs. Spatial Chain-of-Thought</div>
+          <div style="font-family:var(--serif);font-size:28px;margin:6px 0 10px;">Removing spatial reasoning leaves LoRA worse than a constant prediction.</div>
+          <p style="color:var(--ink-2);font-size:15px;max-width:740px;margin-bottom:20px;">
+            Training the exact same <code>Ministral-3-8B</code> base for <strong>3,918 updates (3 epochs)</strong> on JSON actions without
+            spatial chain-of-thought yielded 100% valid syntax — yet failed the control gate at <strong>7.797 cm</strong> Dev XYZ error,
+            worse than a frozen constant baseline (<strong>5.174 cm</strong>). Retaining spatial CoT unlocks live closed-loop control.
+          </p>
+          <svg viewBox="0 0 880 116" style="width:100%;height:auto;display:block">
+            <text x="0" y="28" font-size="12.5" font-weight="600" fill="#52504a" font-family="Plus Jakarta Sans">Frozen Constant Baseline</text>
+            <rect x="230" y="14" width="${(5.174/9)*360}" height="18" rx="2" fill="rgba(20,20,19,0.18)"/>
+            <text x="${240 + (5.174/9)*360}" y="28" font-size="11.8" font-weight="600" fill="#52504a" font-family="JetBrains Mono">5.174 cm XYZ error</text>
+            <text x="0" y="66" font-size="12.5" font-weight="600" fill="#c84b31" font-family="Plus Jakarta Sans">Action-Only SFT (3,918 steps)</text>
+            <rect x="230" y="52" width="${(7.797/9)*360}" height="18" rx="2" fill="#c84b31"/>
+            <text x="${240 + (7.797/9)*360}" y="66" font-size="11.8" font-weight="600" fill="#c84b31" font-family="JetBrains Mono">7.797 cm (failed gate · 6/46 pass)</text>
+            <text x="0" y="102" font-size="12.5" font-weight="600" fill="#1a6b4f" font-family="Plus Jakarta Sans">Spatial CoT SFT (T2 Submitted)</text>
+            <text x="230" y="102" font-size="12" font-weight="600" fill="#1a6b4f" font-family="JetBrains Mono">✓ 44/720 LIBERO (6.1%) · 19/432 Pro (4.4%) · all 4 general bars pass</text>
+          </svg>
+        `;
+      } else if (STATE.autopsy === 'effort') {
+        el.innerHTML = `
+          <div class="pf-label">Negative Control 02 · Teacher Reasoning-Effort Probe (Same 16 LIBERO-90 Tasks)</div>
+          <div style="font-family:var(--serif);font-size:28px;margin:6px 0 10px;">Cheap teacher rollouts collapse completely below <em>xhigh</em>.</div>
+          <p style="color:var(--ink-2);font-size:15px;max-width:740px;margin-bottom:20px;">
+            Because <code>FlashRobo-27B</code> was RL-trained at <code>reasoning_effort=xhigh</code>, dropping teacher effort to speed up data
+            collection collapsed teacher solve rate from <strong>56.2% → 12.5% → 0.0%</strong>.
+          </p>
+          <svg viewBox="0 0 880 120" style="width:100%;height:auto;display:block">
+            ${[
+              { lbl: 'xhigh (Required)', rate: 56.2, txt: '9/16 (56.2%) · mean 2,490 tok/turn', col: '#1a6b4f' },
+              { lbl: 'medium', rate: 12.5, txt: '1/8 (12.5%) · mean 536 tok/turn', col: '#b4690e' },
+              { lbl: 'low', rate: 0.0, txt: '0/10 (0.0%) · mean 613 tok/turn', col: '#c84b31' },
+            ].map((e, i) => `
+              <text x="0" y="${28 + i*36}" font-size="13" font-weight="600" fill="${e.col}" font-family="Plus Jakarta Sans">${e.lbl}</text>
+              <rect x="170" y="${15 + i*36}" width="${Math.max(4, (e.rate/65)*380)}" height="17" rx="2" fill="${e.col}"/>
+              <text x="${180 + Math.max(4, (e.rate/65)*380)}" y="${28 + i*36}" font-size="11.5" font-weight="500" fill="#52504a" font-family="JetBrains Mono">${e.txt}</text>
+            `).join('')}
+          </svg>
+        `;
+      } else {
+        el.innerHTML = `
+          <div class="pf-label">Negative Control 03 · Bulk Human Demos (Run B &amp; Run C) &amp; General Retention</div>
+          <div style="font-family:var(--serif);font-size:28px;margin:6px 0 10px;">Over-weighting synthetic demo rows breaks general capability retention.</div>
+          <p style="color:var(--ink-2);font-size:15px;max-width:760px;">
+            <strong>Run B</strong> (teacher + 99 human-demo episodes with added reasoning) failed our MMLU-Pro bar (0.588 &lt; 0.61) at 0.5 merge weight
+            and trailed teacher-only <code>g2</code>. <strong>Run C</strong> (~5,500 of 7,472 LIBERO rows from human demos on the 64-task split) failed
+            3 of 4 general bars at 0.5 merge and 2 of 4 at 0.75 merge — confirming why compact, on-policy takeover rows (<strong>T2</strong>: 2,852 LIBERO + 1,453 general replay) outperformed bulk demo scaling.
+          </p>
+        `;
+      }
+    }
+
+    function renderTables(b) {
+      document.getElementById('candidateTable').innerHTML = `
+        <thead>
+          <tr><th>Candidate</th><th>Tasks Dropped</th><th>LIBERO s0–5</th><th>LIBERO s6–8</th><th>LIBERO-Pro s0–5</th><th>General Bars</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          ${b.candidates.map(c => `
+            <tr class="${c.submitted ? 'best-row' : ''}">
+              <td class="mono">${esc(c.name)}</td>
+              <td class="mono">${esc(c.dropped)}</td>
+              <td class="mono">${c.s0_5_ok}/${c.s0_5_n} (${(100*c.s0_5_ok/c.s0_5_n).toFixed(1)}%)</td>
+              <td class="mono">${c.s6_8_ok === null ? '—' : `${c.s6_8_ok}/${c.s6_8_n} (${(100*c.s6_8_ok/c.s6_8_n).toFixed(1)}%)`}</td>
+              <td class="mono">${c.pro_s0_5_ok}/${c.pro_s0_5_n} (${(100*c.pro_s0_5_ok/c.pro_s0_5_n).toFixed(1)}%)</td>
+              <td class="mono">${esc(c.general)}</td>
+              <td style="color:var(--ink-2)">${esc(c.status)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+
+      document.getElementById('platformsTable').innerHTML = `
+        <thead><tr><th>Platform</th><th>What Ran</th><th>Why</th><th>Amount</th></tr></thead>
+        <tbody>
+          ${b.platforms_used.map(p => `
+            <tr>
+              <td style="font-weight:600">${esc(p.platform)}</td>
+              <td style="color:var(--ink-2)">${esc(p.what)}</td>
+              <td style="color:var(--ink-2)">${esc(p.why)}</td>
+              <td class="mono">${esc(p.amount)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+    }
+
+    async function init() {
+      const [rollouts, benchmarks] = await Promise.all([
+        fetch('data/rollouts.json').then(r => r.json()),
+        fetch('data/benchmarks.json').then(r => r.json()),
+      ]);
+      STATE.rollouts = rollouts;
+      STATE.benchmarks = benchmarks;
+
+      renderSceneTabs();
+      renderTheater();
+      renderTufteT2(benchmarks);
+      renderSuiteAndGeneral(benchmarks);
+      renderDistill();
+      renderAutopsy();
+      renderTables(benchmarks);
+      startPlay();
+
+      document.getElementById('btnPlay').addEventListener('click', () => STATE.playing ? stopPlay() : startPlay());
+      document.getElementById('btnPrev').addEventListener('click', () => { stopPlay(); STATE.turnIdx = Math.max(0, STATE.turnIdx - 1); renderTheater(); });
+      document.getElementById('btnNext').addEventListener('click', () => {
+        stopPlay();
+        const p = STATE.rollouts.pairs[STATE.caseIdx];
+        STATE.turnIdx = Math.min(Math.max(p.modelA.turns.length, p.modelB.turns.length) - 1, STATE.turnIdx + 1);
+        renderTheater();
+      });
+      document.getElementById('scrubber').addEventListener('input', e => { stopPlay(); STATE.turnIdx = Number(e.target.value); renderTheater(); });
+      document.getElementById('modePip').addEventListener('click', () => { STATE.splitMode = false; document.getElementById('modePip').classList.add('on'); document.getElementById('modeSplit').classList.remove('on'); renderTheater(); });
+      document.getElementById('modeSplit').addEventListener('click', () => { STATE.splitMode = true; document.getElementById('modeSplit').classList.add('on'); document.getElementById('modePip').classList.remove('on'); renderTheater(); });
+
+      const sl0 = document.getElementById('sliderT0'), sl1 = document.getElementById('sliderT1');
+      const syncP = () => document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.t0) === STATE.t0Cap && Number(b.dataset.t1) === STATE.t1Cap));
+      sl0.addEventListener('input', e => { STATE.t0Cap = Number(e.target.value); syncP(); renderDistill(); });
+      sl1.addEventListener('input', e => { STATE.t1Cap = Number(e.target.value); syncP(); renderDistill(); });
+      document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => {
+        STATE.t0Cap = Number(b.dataset.t0); STATE.t1Cap = Number(b.dataset.t1);
+        sl0.value = STATE.t0Cap; sl1.value = STATE.t1Cap; syncP(); renderDistill();
+      }));
+
+      document.querySelectorAll('.au-tab').forEach(t => t.addEventListener('click', () => {
+        STATE.autopsy = t.dataset.au;
+        document.querySelectorAll('.au-tab').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        renderAutopsy();
+      }));
+
+      window.addEventListener('keydown', e => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.code === 'Space') { e.preventDefault(); STATE.playing ? stopPlay() : startPlay(); }
+        else if (e.code === 'ArrowLeft') { stopPlay(); STATE.turnIdx = Math.max(0, STATE.turnIdx - 1); renderTheater(); }
+        else if (e.code === 'ArrowRight') {
+          stopPlay();
+          const p = STATE.rollouts.pairs[STATE.caseIdx];
+          STATE.turnIdx = Math.min(Math.max(p.modelA.turns.length, p.modelB.turns.length) - 1, STATE.turnIdx + 1);
+          renderTheater();
+        }
+      });
+    }
+
+    init().catch(err => {
+      document.getElementById('theaterPrompt').textContent = 'Serve this directory over HTTP (python3 -m http.server 8090)';
+      document.getElementById('theaterCaption').textContent = String(err);
+    });
+  </script>
+</body>
+</html>

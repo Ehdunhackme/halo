@@ -1,0 +1,15 @@
+baseline base, candidate trained; seeds 0, 1, 2, 3, 4, 5; driver args equal
+libero (all seeds): n=480 (40 tasks)  base 0/480 = 0.000  trained 47/480 = 0.098  diff +0.098 (+47 episodes)  discordant base-only 0, trained-only 47
+    one-sided exact McNemar p (trained better) = 0.000, (base better) = 1.000; 90% task bootstrap [+0.052, +0.148]
+    extra: two-sided McNemar p = 0.000, 95% task bootstrap [+0.046, +0.160]
+libero_pro (all seeds): n=288 (144 tasks)  base 0/288 = 0.000  trained 22/288 = 0.076  diff +0.076 (+22 episodes)  discordant base-only 0, trained-only 22
+    one-sided exact McNemar p (trained better) = 0.000, (base better) = 1.000; 90% task bootstrap [+0.049, +0.106]
+    extra: two-sided McNemar p = 0.000, 95% task bootstrap [+0.045, +0.112]
+libero (fresh seeds 3, 4, 5): n=240 (40 tasks)  base 0/240 = 0.000  trained 22/240 = 0.092  diff +0.092 (+22 episodes)  discordant base-only 0, trained-only 22
+    one-sided exact McNemar p (trained better) = 0.000, (base better) = 1.000; 90% task bootstrap [+0.046, +0.146]
+    extra: two-sided McNemar p = 0.000, 95% task bootstrap [+0.037, +0.154]
+libero_pro (fresh seeds 3, 4, 5): n=144 (103 tasks)  base 0/144 = 0.000  trained 13/144 = 0.090  diff +0.090 (+13 episodes)  discordant base-only 0, trained-only 13
+    one-sided exact McNemar p (trained better) = 0.000, (base better) = 1.000; 90% task bootstrap [+0.053, +0.129]
+    extra: two-sided McNemar p = 0.000, 95% task bootstrap [+0.047, +0.137]
+ADOPTION TEST (LIBERO): PASS (one-sided p 0.000 < 0.1 or 90% CI low +0.052 > 0)
+PRO GUARD: ok (one-sided p for base 1.000 < 0.1 or drop -22 > 7 episodes blocks)

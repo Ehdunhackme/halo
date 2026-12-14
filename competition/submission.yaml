@@ -7,7 +7,7 @@
 # are. Section 7 also says which submission is judged.
 #
 # You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 10, 11:59 PM CET. Pull requests are not submissions, and nothing replies when you push. The judges
+# Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC). Pull requests are not submissions, and nothing replies when you push. The judges
 # rerun and measure your submission after the cutoff.
 #
 # Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
@@ -23,28 +23,29 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-mistral"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["modal"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Ministral 3 8B as a LIBERO robot policy"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Ministral 3 8B drives the LIBERO arm in FlashRobo's text loop: camera frames in, reasoning, one JSON action per turn. It is LoRA-trained with Halo SFT on 3,542 rows, one per FlashRobo-27B turn with the earlier turns as history, from successful episodes on 16 of the 26 kept LIBERO-90 tasks (the teacher solved only those 16): FlashRobo-27B's own episodes, and three rounds of takeover episodes, where an earlier version of our model plays and FlashRobo-27B takes over at a turn drawn from 2..7, 8..12 or 5..12, restarting from the current state, so that only the teacher's turns train and they show how to recover from the student's own states (rounds 1-2: a model trained on the teacher's episodes alone; round 3: our round-2 model T2). Teacher replies over 2,367 tokens are skipped (the largest cap keeping at least 85% of teacher turns). A second LoRA pass, trained on the LIBERO merge at full strength, trains on 1,453 general replay rows: the base model's own correct answers to 569 of 600 GSM8K train questions and 291 of 600 calculator problems with tool calls, and its replies, ended under the 4,096-token cap, to 593 of 600 Tulu 3 persona instruction-following prompts that share no word 8-gram with IFEval. The submitted model merges the LIBERO LoRA at 0.9 and the general LoRA at 0.5. Training tasks are disjoint from every eval task: overlap.py drops any LIBERO-90 task whose instruction or BDDL goal equals, contains or nearly duplicates a held-out LIBERO or LIBERO-Pro task, 64 of 90 dropped and 26 kept; collection never plays an eval suite. On held-out LIBERO episodes the base model succeeds on 0 of 480 runs over seeds 0-5 and the trained model on 47 (9.8%); on LIBERO-Pro 0 of 288 and 22 (7.6%); on 100 LIBERO-Goal starts no seed drew, run once, 0 and 16. New in this fork: competition/libero (eval.sh, setup.sh, train.sh, collect.sh, general_check.sh, prep_general.py, sample_episodes.py, convert_episodes.py, overlap.py, general_prompts.py, general_replay.py, a LIBERO-Pro subclass of FlashRobo's persistent scene, a LIBERO-90 scene that reports the goal's progress during collection, and libero_driver.py, FlashRobo's driver with our changes, takeover episodes included) and the LIBERO LoRA recipe."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
-# We run this from a clean checkout on the public Halo image, on a single node, and compare with what you
+# We run this from a clean checkout on the public Halo image of the release base_commit is on (1.3.0 before the
+# branch moved to 1.3.1, 1.3.1 after), on a single node, and compare with what you
 # report in section 3. Apart from retraining and evaluating a model, the whole rerun has 30 minutes. In that
 # time your command runs at least twice on the base commit and twice on yours, so keep it to a few minutes.
 # The same command runs on the base commit, so use only scripts and config keys that exist there: Halo refuses
@@ -54,11 +55,11 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "FLAT=1 bash competition/libero/eval.sh \"${HALO_SCRATCH:?set HALO_SCRATCH to a directory with 100 GB free}/libero-eval\" wc-halo-team/ministral-3-8b-libero-t3p@48ea6986ee2b17d98db8d19af669a9b455fc2fe2 0,1,2"
+  config: ""
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: null
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +69,39 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "task success on held-out LIBERO episodes, seeds 0-5 of sample_episodes.py (80 per seed from FlashRobo's 976 held-out episodes)"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "fraction of 480 episode runs (seeds 0-5 pooled; 389 distinct episodes, since seeds draw independently)"
+  baseline: 0.0    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.09791666666666667       # the same WITH it
+  repeats: 6     # how many times you measured each side. At least 3.
+  seed: 42
+  conditions: "Measured through our cluster wrapper with the same frozen driver, sampler and LIBERO-Pro env files as competition/libero (md5 ea83f0f9 / 37278898 / e941d44c), flat history (FLAT=1), served by pip vLLM 0.32.0 with eval.sh's server flags; eval.sh itself serves the halo:vllm-0.32.0 image. libero_driver.py (PEAR prompt, cameras, action format and controller, strict parsing), temperature 1.0, top-p 0.95, no per-request sampling seed, at most 25 turns, 8,192 tokens per turn, 65,536-token context; per seed 80 held-out LIBERO episodes (2 per task of the four standard suites) and 48 LIBERO-Pro episodes (3 per suite and perturbation). Seeds draw independently, so the 480 LIBERO runs cover 389 distinct episodes and the 288 LIBERO-Pro runs 273. Eval seeds select the episode sample only and generation is unseeded, so a rerun of the same seed can differ (not measured); across seeds 0-5 the trained model scored 5 to 11 of 80. Hardware: the trained model's seeds 0-8 ran one GPU per seed in separate jobs on a university cluster, 8 on H100 and 1 on H200; the base model's on H200; the LIBERO-Goal test on Modal H200 (trained model, T2) and the cluster (base). GSM8K scores come from 1,222 of 1,319 for base and 1,214 of 1,319 for our model."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "held-out LIBERO, seeds 0-2 (what eval_command reruns), successes of 240", baseline: 0, value: 25}
+    - {label: "held-out LIBERO, seed 0, of 80", baseline: 0, value: 9}
+    - {label: "held-out LIBERO, seed 1, of 80", baseline: 0, value: 10}
+    - {label: "held-out LIBERO, seed 2, of 80", baseline: 0, value: 6}
+    - {label: "held-out LIBERO, seed 3, of 80", baseline: 0, value: 6}
+    - {label: "held-out LIBERO, seed 4, of 80", baseline: 0, value: 5}
+    - {label: "held-out LIBERO, seed 5, of 80", baseline: 0, value: 11}
+    - {label: "LIBERO-Pro, seeds 0-5, fraction of 288", baseline: 0.0, value: 0.0763888888888889}
+    - {label: "LIBERO-Pro, seeds 0-2, successes of 144", baseline: 0, value: 9}
+    - {label: "LIBERO-Pro, seed 0, of 48", baseline: 0, value: 4}
+    - {label: "LIBERO-Pro, seed 1, of 48", baseline: 0, value: 4}
+    - {label: "LIBERO-Pro, seed 2, of 48", baseline: 0, value: 1}
+    - {label: "LIBERO-Pro, seed 3, of 48", baseline: 0, value: 3}
+    - {label: "LIBERO-Pro, seed 4, of 48", baseline: 0, value: 5}
+    - {label: "LIBERO-Pro, seed 5, of 48", baseline: 0, value: 5}
+    - {label: "LIBERO-Goal, seeds 0-5, successes of 120", baseline: 0, value: 26}
+    - {label: "LIBERO-Goal test, 100 starts no seed drew, run once, successes", baseline: 0, value: 16}
+    - {label: "general: IFEval prompt-level strict", baseline: 0.5970425138632163, value: 0.6210720887245841}
+    - {label: "general: arithmetic with tools, 300 items, success", baseline: 0.4766666666666667, value: 0.97}
+    - {label: "general: GSM8K, 1319 items, accuracy", baseline: 0.9264594389689158, value: 0.9203942380591357}
+    - {label: "general: MMLU-Pro subset, 500 items, accuracy", baseline: 0.644, value: 0.652}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +124,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "wc-halo-team/ministral-3-8b-libero-t3p"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  recipe: "examples/sft/ministral3/ministral3-8b-libero-lora.yaml"            # path of the Halo config you trained with
+  command: "bash competition/libero/train.sh \"${HALO_SCRATCH:?set HALO_SCRATCH to a directory with 100 GB free}/libero-train\" \"$HALO_SCRATCH/libero-train/rows.jsonl\" 3542"
+  dataset: "wc-halo-team/ministral-3-8b-libero-t3p-data"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "competition/libero/libero_driver.py (teacher episodes) and collect.sh (takeover episodes, the driver with a student and the teacher; ours ran through a cluster version with the same driver flags, collect.sh itself was tested on 4 episodes), competition/libero/general_prompts.py and general_replay.py (replay prompts, replies and rows), scripts/environments/inference/eval_env.py (GSM8K and calculator replay trajectories), competition/libero/overlap.py and convert_episodes.py (rows); the build commands are in competition/libero/README.md (Training data); train.sh trains from the built rows"
+  generated_with: ["self-hosted vLLM: DCTR/FlashRobo-27B@d10b47f5c647f3ad9712c8afacf3605428beda16", "self-hosted vLLM: mistralai/Ministral-3-8B-Instruct-2512-BF16@fb3313d27dd71163eb24636a1845883489b542f2", "self-hosted vLLM: an unpublished earlier model of ours, Ministral 3 8B trained by train.sh on the teacher episodes alone (the dataset's collections 00-I to 09-H plus the replay rows, rows sha256 f2dc2180), the student of takeover rounds 1-2; its turns are context in the rows and never train", "self-hosted vLLM: flyingturtleboop/ministral-3-8b-libero-t2@c63a3c1f8f6689bf5bf65a6bb88189dbba30eb14 (our round-2 model T2), the student of takeover round 3 (collection 18-r3); its turns are context in the rows and never train"]
+  eval_command: "FLAT=1 bash competition/libero/eval.sh \"${HALO_SCRATCH:?set HALO_SCRATCH to a directory with 100 GB free}/libero-eval\" wc-halo-team/ministral-3-8b-libero-t3p@48ea6986ee2b17d98db8d19af669a9b455fc2fe2 0,1,2"
+  eval_data: "https://github.com/xiyuanyang45/FlashRobo/tree/a49d1bcf43bcba869a949ce69043b6bf63616cfa/evaluation/episodes (libero_heldout_976.json, libero_pro_1600.json), with LIBERO-Pro's task files from PEAR's installer; sample_episodes.py draws 80 + 48 per seed"
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -120,8 +142,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Modal (competition credits): our tasks/modal app ran each job on its own single-H200 container: four candidate trainings we did not submit, general checks of most candidates (the submitted model's included), LIBERO evals (T2's seeds 0-1, a candidate's seeds 0-5 at once) and the submitted model's LIBERO-Goal dev and test runs. Running a candidate's general check and six eval seeds side by side took about an hour instead of about six back to back. $230.50 metered, $0 billed. Details in the writeup's Platforms used section."          # which partner platforms you used, and for what
+  url: "https://huggingface.co/spaces/wc-halo-team/ministral-3-8b-libero-writeup"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -138,7 +160,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
+final_review: true
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
@@ -148,18 +170,18 @@ final_review: false
 #   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
-trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+trajectories: ["competition/libero/trajectories_randy.tar.gz", "competition/libero/trajectories_praneeth.tar.gz", "competition/libero/trajectories_codex.tar.gz"]
+builds_on: ["FlashRobo (https://github.com/xiyuanyang45/FlashRobo @a49d1bc): libero_driver.py is derived from its driver; its persistent-scene env classes; its held-out evaluation lists", "FlashRobo-27B (https://huggingface.co/DCTR/FlashRobo-27B @d10b47f): the teacher that played the training episodes", "PEAR (https://github.com/mit-han-lab/pear @f32aa1f): LIBERO simulator wrapper and installer, prompt, action format, controller", "LIBERO (https://github.com/Lifelong-Robot-Learning/LIBERO @8f1084e, Liu et al., 2023): tasks, BDDL files, simulator", "LIBERO-Pro (https://github.com/Zxy-MLlab/LIBERO-PRO @eafdb80, task files from https://huggingface.co/datasets/zhouxueyang/LIBERO-Pro @c86fc3b, as PEAR installs them): perturbed task sets", "GSM8K train split (openai/gsm8k): prompts of the general replay rows", "Tulu 3 persona IF (allenai/tulu-3-sft-personas-instruction-following, ODC-BY): prompts of the general replay rows", "IFEval (google/IFEval, Apache-2.0): 8-gram filter of the replay prompts and the general check", "GSM8K test split (openai/gsm8k) and MMLU-Pro (TIGER-Lab/MMLU-Pro, MIT): general check sets (prep_general.py)", "lm-eval 0.4.13 (EleutherAI/lm-evaluation-harness, MIT): IFEval in the general check"]
+writeup: "https://huggingface.co/spaces/wc-halo-team/ministral-3-8b-libero-writeup"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["competition/libero/results", "competition/libero/results/training"]
+agents: [{name: "Claude Code", model: "claude-opus-5-5"}, {name: "Antigravity", model: "gemini-3-pro"}, {name: "Codex", model: "GPT-6"}]
+notes: "The attached agent logs are redacted excerpts. They omit private messages, sensitive tool arguments, unrelated tasks and account details. They cover @psamin, @randyxian08 and @Ehdunhackme. No @1clarkj session archive is included. The LIBERO rows are FlashRobo-27B's turns only, from successful episodes: its own episodes in the same loop, and takeover episodes in which an earlier version of our model played first and FlashRobo-27B took over at a turn drawn per episode from 2..7 (round 1, trials 0 and 29-49), 8..12 (round 2, trials 1-22) or 5..12 (round 3, trials 0-44, student T2), with a fresh conversation (system prompt and the current state). The student's turns stay in the rows as history and never train. Collection played only the 16 kept LIBERO-90 tasks the teacher had solved before, never an eval suite. The general replay rows are the base model's own answers (only correct ones for GSM8K and the calculator problems) and its replies to Tulu 3 persona instruction-following prompts, all served with vLLM (generated_with). The submitted model is T3': T3 (both passes trained on one GPU of a university cluster's free preemptible queue, seed 42, resumed from exact checkpoints after preemptions; final run on one H200, its last LIBERO-pass segment 2,300 s and the general pass 448 s) with its LIBERO LoRA merged at 0.9 and its general LoRA at 0.5, a CPU re-merge of T3's two adapters (results/training/merge-*.log). 0.9 was chosen with the general check: T3 at 1.0 failed our MMLU-Pro bar (0.594 vs 0.61); 0.8 and 0.9 both passed all four bars and the rule, fixed before results, took the larger. competition/libero/train.sh repeats the recipe in the Halo image (train, merge at 1.0, train the general pass on that merge, then merge at 0.9 and 0.5). The base model's numbers and general check come from the same harness and driver files as the trained model's. 64 of 90 LIBERO-90 tasks are excluded by overlap.py, including 7 that are a step of a LIBERO-Pro task. eval.sh runs on the host, not inside the Halo image: it starts Halo's training and vLLM images with Docker (NVIDIA Container Toolkit, usable without sudo) and needs docker, nvidia-smi, curl, git, getent, tar, sha256sum and patch, 200 GiB of free RAM (128 simulators at once per seed), 100 GB free in OUT, about 60 GB of Docker disk and access to GitHub, the Hugging Face Hub, Amazon ECR Public, PyPI, download.pytorch.org and conda-forge; setup.sh installs PEAR's LIBERO and LIBERO-Pro simulators under OUT only. It serves on every GPU of the node, and all must be idle. eval.sh ran end to end for the base model, seed 0, on one H200 with an apptainer stand-in for docker (exit 0, 0/80 and 0/48, its 3 context-window overflows accepted); Docker itself, eval.sh's data-parallel serving over several GPUs, train.sh and general_check.sh are untested on a GPU; our numbers come from the same driver files under pip vLLM, driving 48 LIBERO and 32 LIBERO-Pro episodes at once (results/*/args.json), where eval.sh drives all 80 and 48 at once; sampling is unseeded either way. competition/libero/ is not in base_commit: for the baseline, run the same command from this commit with base in place of the model. run.minutes is not yet timed as one eval.sh run. General check: competition/libero/general_check.sh (eval_env.py on GSM8K test, a 500-item MMLU-Pro subset and 300 calculator problems, max 4,096 tokens, one sample each; IFEval through lm-eval 0.4.13 local-chat-completions, greedy, max_gen_toks 4096); results in competition/libero/results (trained/ is the submitted model, goal-test/ the LIBERO-Goal test, training/ T3's logs). Halo's dataset map runs on three quarters of the host's CPUs; the 18.5 GB of LIBERO rows need HALO_DATASET_NUM_PROC=12 (Arrow's 2 GiB offset overflows at 6), so train.sh needs a host with at least 16 CPUs."
+limitations: "Success stays low: 9.8% of held-out LIBERO episode runs (47 of 480) and 7.6% of LIBERO-Pro (22 of 288) over seeds 0-5 (base 0%); over seeds 0-8, 66 of 720 and 32 of 432 (base not run on seeds 6-8). On 100 LIBERO-Goal starts that no seed drew, run once after the choice, the model solves 16 (base 0, our round-2 model T2 8; paired one-sided exact McNemar p 0.038). The submitted model was chosen over T2 on the same seeds by a rule written before its results: seeds 0-8, LIBERO 66 vs 44 of 720 (one-sided p 0.011), LIBERO-Pro 32 vs 19 (p 0.027), with all four general bars held. Choosing on the same seeds biases the reported numbers up. On the seeds run after T3 was designed (3-8) the lead is smaller: LIBERO 41 vs 34 of 480 (p 0.21), LIBERO-Pro 23 vs 14 (p 0.06); on LIBERO-Goal alone over seeds 0-8 it is 30 vs 24 of 180 (p 0.19). The LIBERO merge scale (0.9) was picked with the general check, not with LIBERO episodes. The recipe (flat rows, the general second pass at 0.5, the BDDL-goal overlap filter) was chosen earlier over about a dozen variants scored on 120 held-out LIBERO episodes (trials 0-2 of the 40 eval tasks), some of which recur in the seeds 0-5 sample. The submitted recipe was trained once. 7 of its 480 LIBERO runs on seeds 0-5 end on an action the driver cannot parse (5 of them cut at the 8,192-token turn cap; base 444, mostly malformed actions), so part of the gain over the base is learning the action format. GSM8K is 1214/1319 vs base 1222/1319 and arithmetic with tools 0.970 (T2 0.996); MMLU-Pro 0.652 and IFEval 0.621 are at or above base (0.644, 0.597). 2 of the base model's 768 runs (seed 0 LIBERO, seed 5 LIBERO-Pro) ended when the prompt outgrew the 65,536-token window and count as failures. Simulation only, no real robot."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "mistralai/Ministral-3-8B-Instruct-2512-BF16", model_revision: "fb3313d27dd71163eb24636a1845883489b542f2"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}

@@ -1,0 +1,54 @@
+# SFT — Ministral 3 8B LoRA on LIBERO robot-policy episodes: one row per teacher turn (convert_episodes.py
+# --per-teacher-turn --history-actions --flat-history --max-reply-tokens 2367): PEAR's system prompt, the earlier turns'
+# states, frames and actions in one user message, the turn's arm state with two 512x512 camera frames, and the
+# teacher's reasoning ending in one ```json action (from successful teacher episodes; frames embedded in the rows).
+# Launch: python scripts/training/sft.py <this config>
+
+# --- Model ---
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+model_revision: fb3313d27dd71163eb24636a1845883489b542f2
+attn_implementation: sdpa
+use_liger_kernel: false               # Liger has no applier for this class; on, the run only warns
+
+# --- Dataset ---
+dataset:
+- path/to/libero_rows.jsonl
+# Every assistant turn trains.
+assistant_message_template: "[/INST]"
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+# The language model's attention and MLP; the Pixtral tower and the projector stay frozen.
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+# One row per optimizer step: a row holds one teacher turn, so 3,542 rows give 3,542 steps.
+per_device_train_batch_size: 1
+num_train_epochs: 1.0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 10
+
+# --- Sequence Length ---
+# A turn costs 760 image tokens (two frames, 380 each) plus 0.6k to 3.7k of text; a row grows with its turn's history.
+# The loss upcasts the full-vocabulary logits to fp32, 9.7 GB a copy at 18k. The collator raises on a longer row, so
+# convert_episodes.py drops rows over this value.
+max_length: 18432
+
+# --- Output ---
+output_dir: checkpoints/ministral3-8b-libero-lora
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+remove_unused_columns: false
+
+# --- Data ---
+dataloader_num_workers: 2

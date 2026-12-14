@@ -1,0 +1,49 @@
+episode,suite,perturbation,task_id,trial_id,instruction,success,end_reason,rounds
+libero_10_lan_t1_r6,libero_10,lan,1,6,place cream cheese box and butter into basket,False,parse,1
+libero_10_lan_t4_r2,libero_10,lan,4,2,place white mug on right plate and yellow-white mug on left plate,False,parse,3
+libero_10_lan_t9_r3,libero_10,lan,9,3,place yellow and white mug in microwave and close door,False,parse,4
+libero_10_object_t0_r9,libero_10,object,0,9,put both the alphabet soup and the tomato sauce in the basket,False,parse,1
+libero_10_object_t8_r0,libero_10,object,8,0,put both moka pots on the stove,False,parse,2
+libero_10_object_t8_r1,libero_10,object,8,1,put both moka pots on the stove,False,parse,3
+libero_10_swap_t3_r2,libero_10,swap,3,2,put the black bowl in the bottom drawer of the cabinet and close it,False,parse,1
+libero_10_swap_t8_r7,libero_10,swap,8,7,put both moka pots on the stove,False,parse,5
+libero_10_swap_t9_r9,libero_10,swap,9,9,put the yellow and white mug in the microwave and close it,False,parse,3
+libero_10_task_t1_r9,libero_10,task,1,9,put both the alphabet soup and the butter in the basket,False,parse,6
+libero_10_task_t5_r2,libero_10,task,5,2,pick up the cup and place it in the back compartment of the caddy,False,env,11
+libero_10_task_t7_r3,libero_10,task,7,3,put both the ketchup and the cream cheese box in the basket,False,parse,1
+libero_goal_lan_t4_r1,libero_goal,lan,4,1,place the bowl on top of the cabinet,False,parse,2
+libero_goal_lan_t5_r2,libero_goal,lan,5,2,move the plate to the stove’s front,False,parse,1
+libero_goal_lan_t7_r3,libero_goal,lan,7,3,switch on the stove,False,env,6
+libero_goal_object_t3_r6,libero_goal,object,3,6,open the top drawer and put the bowl inside,False,parse,5
+libero_goal_object_t4_r2,libero_goal,object,4,2,put the bowl on top of the cabinet,False,parse,2
+libero_goal_object_t4_r3,libero_goal,object,4,3,put the bowl on top of the cabinet,False,parse,1
+libero_goal_swap_t2_r3,libero_goal,swap,2,3,put the wine bottle on top of the cabinet,False,parse,2
+libero_goal_swap_t3_r1,libero_goal,swap,3,1,open the top drawer and put the bowl inside,False,parse,3
+libero_goal_swap_t7_r2,libero_goal,swap,7,2,turn on the stove,False,parse,2
+libero_goal_task_t0_r4,libero_goal,task,0,4,open the bottom drawer of the cabinet,False,parse,1
+libero_goal_task_t2_r6,libero_goal,task,2,6,put the wine bottle in the bowl,False,parse,1
+libero_goal_task_t9_r7,libero_goal,task,9,7,put the cream cheese on the rack,False,parse,1
+libero_object_lan_t0_r3,libero_object,lan,0,3,grab alphabet soup and put it into basket,False,parse,9
+libero_object_lan_t0_r6,libero_object,lan,0,6,grab alphabet soup and put it into basket,False,parse,2
+libero_object_lan_t7_r9,libero_object,lan,7,9,grab milk and put into basket,False,parse,5
+libero_object_object_t3_r6,libero_object,object,3,6,pick up the bbq sauce and place it in the basket,False,parse,1
+libero_object_object_t4_r6,libero_object,object,4,6,pick up the ketchup and place it in the basket,False,env,8
+libero_object_object_t7_r4,libero_object,object,7,4,pick up the milk and place it in the basket,False,parse,4
+libero_object_swap_t2_r3,libero_object,swap,2,3,pick up the salad dressing and place it in the basket,False,parse,1
+libero_object_swap_t7_r0,libero_object,swap,7,0,pick up the milk and place it in the basket,False,parse,6
+libero_object_swap_t7_r9,libero_object,swap,7,9,pick up the milk and place it in the basket,False,parse,6
+libero_object_task_t2_r0,libero_object,task,2,0,pick the tomato sauce and place it in the basket,False,parse,6
+libero_object_task_t5_r3,libero_object,task,5,3,pick the bbq sauce and place it in the basket,False,parse,1
+libero_object_task_t9_r0,libero_object,task,9,0,pick the chocolate pudding and place it in the basket,False,parse,1
+libero_spatial_lan_t0_r2,libero_spatial,lan,0,2,lift the black bowl between the plate and ramekin and set it on the plate,False,env,9
+libero_spatial_lan_t1_r0,libero_spatial,lan,1,0,take black bowl next to ramekin and place on plate,False,parse,2
+libero_spatial_lan_t6_r9,libero_spatial,lan,6,9,grab the black bowl beside the cookie box and set it on plate,False,parse,1
+libero_spatial_object_t0_r0,libero_spatial,object,0,0,pick up the black bowl between the plate and the ramekin and place it on the plate,False,parse,5
+libero_spatial_object_t2_r1,libero_spatial,object,2,1,pick up the black bowl from table center and place it on the plate,False,parse,5
+libero_spatial_object_t7_r4,libero_spatial,object,7,4,pick up the black bowl on the stove and place it on the plate,False,parse,2
+libero_spatial_swap_t1_r3,libero_spatial,swap,1,3,pick up the black bowl next to the ramekin and place it on the plate,False,parse,2
+libero_spatial_swap_t3_r8,libero_spatial,swap,3,8,pick up the black bowl on the cookie box and place it on the plate,False,parse,1
+libero_spatial_swap_t7_r0,libero_spatial,swap,7,0,pick up the black bowl on the stove and place it on the plate,False,parse,5
+libero_spatial_task_t4_r5,libero_spatial,task,4,5,pick the akita black bowl on the top of the wooden cabinet and place it on the plate,False,parse,3
+libero_spatial_task_t6_r2,libero_spatial,task,6,2,pick the akita black bowl on the stove and place it on the plate,False,parse,1
+libero_spatial_task_t6_r6,libero_spatial,task,6,6,pick the akita black bowl on the stove and place it on the plate,False,parse,1

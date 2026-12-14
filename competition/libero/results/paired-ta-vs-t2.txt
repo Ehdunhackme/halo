@@ -1,0 +1,15 @@
+baseline ta, candidate t2; seeds 0, 1, 2, 3, 4, 5, 6, 7, 8; driver args equal
+libero (all seeds): n=720 (40 tasks)  ta 30/720 = 0.042  t2 44/720 = 0.061  diff +0.019 (+14 episodes)  discordant ta-only 22, t2-only 36
+    one-sided exact McNemar p (t2 better) = 0.043, (ta better) = 0.976; 90% task bootstrap [-0.001, +0.042]
+    extra: two-sided McNemar p = 0.087, 95% task bootstrap [-0.004, +0.046]
+libero_pro (all seeds): n=432 (154 tasks)  ta 15/432 = 0.035  t2 19/432 = 0.044  diff +0.009 (+4 episodes)  discordant ta-only 9, t2-only 13
+    one-sided exact McNemar p (t2 better) = 0.262, (ta better) = 0.857; 90% task bootstrap [-0.010, +0.030]
+    extra: two-sided McNemar p = 0.523, 95% task bootstrap [-0.014, +0.034]
+libero (fresh seeds 3, 4, 5, 6, 7, 8): n=480 (40 tasks)  ta 17/480 = 0.035  t2 34/480 = 0.071  diff +0.035 (+17 episodes)  discordant ta-only 11, t2-only 28
+    one-sided exact McNemar p (t2 better) = 0.005, (ta better) = 0.998; 90% task bootstrap [+0.008, +0.065]
+    extra: two-sided McNemar p = 0.009, 95% task bootstrap [+0.004, +0.071]
+libero_pro (fresh seeds 3, 4, 5, 6, 7, 8): n=288 (144 tasks)  ta 10/288 = 0.035  t2 14/288 = 0.049  diff +0.014 (+4 episodes)  discordant ta-only 6, t2-only 10
+    one-sided exact McNemar p (t2 better) = 0.227, (ta better) = 0.895; 90% task bootstrap [-0.010, +0.039]
+    extra: two-sided McNemar p = 0.454, 95% task bootstrap [-0.014, +0.045]
+ADOPTION TEST (LIBERO): PASS (one-sided p 0.043 < 0.1 or 90% CI low -0.001 > 0)
+PRO GUARD: ok (one-sided p for ta 0.857 < 0.1 or drop -4 > 7 episodes blocks)

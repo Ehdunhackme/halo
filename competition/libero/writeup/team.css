@@ -1,0 +1,14 @@
+#abstract h2{margin-top:32px}
+.toolbar strong{font-size:16px;font-weight:550}
+#general-scores td:nth-child(3){font-weight:650}
+#general-scores td:nth-child(5){font-weight:400}
+.chart .four .bar:last-child,.chart .keys span:last-child:before{background:#171717}
+@media(min-width:571px){
+ .chart .four .bar{width:31%}
+ .chart .four .pair{gap:5%;font-size:clamp(12px,1.95vw,14px)}
+}
+@media(max-width:650px){
+ .toolbar strong{font-size:14px}
+ #chart-results .pair b{font-size:12px}
+}
+@media(max-width:480px){#abstract h2{margin-top:24px}}

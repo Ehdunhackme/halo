@@ -1,0 +1,140 @@
+{
+ "results": {
+  "complete": true,
+  "episodes": 80,
+  "success": 3,
+  "success_rate": 0.037,
+  "success_wilson95": [
+   0.013,
+   0.105
+  ],
+  "parse_failures": 0,
+  "parse_failure_rate": 0.0,
+  "parse_failures_by_finish_reason": {},
+  "parse_failures_by_kind": {},
+  "actions": 1735,
+  "episodes_with_actions": 80,
+  "actions_over_15cm": 384,
+  "actions_over_15cm_rate": 0.221,
+  "episodes_with_action_over_15cm": 80,
+  "lenient_fixes": {},
+  "end_reasons": {
+   "env": 51,
+   "max_rounds": 29
+  },
+  "success_by_suite": {
+   "libero_10": [
+    1,
+    20
+   ],
+   "libero_goal": [
+    0,
+    20
+   ],
+   "libero_object": [
+    0,
+    20
+   ],
+   "libero_spatial": [
+    2,
+    20
+   ]
+  }
+ },
+ "timing": {
+  "setup": {
+   "install_s": 54,
+   "first_reset_s": 22.8,
+   "check": "LiberoEnv: 0 native actions in 22.8 s, frames [(512, 512), (512, 512)]",
+   "sim_process_start_s": {
+    "n": 48,
+    "mean": 8.19,
+    "p50": 8.4,
+    "p90": 10.01,
+    "max": 11.7
+   },
+   "episode_reset_s": {
+    "n": 80,
+    "mean": 26.03,
+    "p50": 37.09,
+    "p90": 44.91,
+    "max": 46.1
+   }
+  },
+  "per_turn": {
+   "model_s": {
+    "n": 1735,
+    "mean": 63.62,
+    "p50": 53.75,
+    "p90": 115.84,
+    "max": 434.9
+   },
+   "sim_s": {
+    "n": 1735,
+    "mean": 0.54,
+    "p50": 0.52,
+    "p90": 0.77,
+    "max": 1.81
+   },
+   "completion_tokens": {
+    "n": 1735,
+    "mean": 748.4,
+    "p50": 369,
+    "p90": 1944,
+    "max": 7505
+   },
+   "prompt_tokens": {
+    "n": 1735,
+    "mean": 11273.35,
+    "p50": 11326,
+    "p90": 20024,
+    "max": 26403
+   },
+   "turns_at_token_cap": 0
+  },
+  "per_episode": {
+   "wall_s": {
+    "n": 80,
+    "mean": 1431.6,
+    "p50": 1518.2,
+    "p90": 1864.9,
+    "max": 2195.7
+   },
+   "turns": {
+    "n": 80,
+    "mean": 21.69,
+    "p50": 22.5,
+    "p90": 25,
+    "max": 25
+   },
+   "model_s": {
+    "n": 80,
+    "mean": 1379.69,
+    "p50": 1458.05,
+    "p90": 1806.4,
+    "max": 2123.8
+   },
+   "sim_s": {
+    "n": 80,
+    "mean": 11.7,
+    "p50": 11.8,
+    "p90": 13.8,
+    "max": 15.6
+   },
+   "completion_tokens": {
+    "n": 80,
+    "mean": 16230.95,
+    "p50": 16370.0,
+    "p90": 22644,
+    "max": 35983
+   }
+  },
+  "batch": {
+   "episodes": 80,
+   "concurrency": 48,
+   "max_turn_tokens": 8192,
+   "max_rounds": 25,
+   "wall_s": 2998.2
+  }
+ }
+}

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ministral 3 8B as a robot policy · Halo ft-mistral</title>
+<meta name="description" content="We taught Ministral 3 8B to control a simulated arm with two cameras and text actions. See the LIBERO results, inspect recorded moves and reproduce the Halo training recipe.">
+<style>/*STYLES*/</style>
+</head>
+<body id="top">
+<header>
+  <span>White Circle Halo Competition <small>ft-mistral</small></span>
+  <nav aria-label="Project links">
+    <a href="#results">Results</a>
+    <a target="_blank" rel="noopener" href="https://huggingface.co/wc-halo-team/ministral-3-8b-libero-t3p">Model</a>
+    <a target="_blank" rel="noopener" href="https://huggingface.co/datasets/wc-halo-team/ministral-3-8b-libero-t3p-data">Data</a>
+    <a target="_blank" rel="noopener" href="https://github.com/Ehdunhackme/halo">Code</a>
+  </nav>
+</header>
+<main>
+<div class="opening">
+  <h1>Ministral 3 8B as a robot policy</h1>
+  <p id="deck">We trained Ministral to move a simulated arm using JSON commands.</p>
+  <div class="authors"><span>Team lead: @Ehdunhackme</span> <span>@psamin &nbsp; @1clarkj &nbsp; @randyxian08</span></div>
+</div>
+
+<figure id="film">
+  <div id="player">
+    <div class="toolbar">
+      <strong>Put the juice in the basket</strong>
+      <div class="angles" role="group" aria-label="Main camera">
+        <button data-view="front" aria-pressed="true">Front</button>
+        <button data-view="wrist" aria-pressed="false">Wrist</button>
+        <button data-view="both" aria-pressed="false">Both</button>
+      </div>
+
+    </div>
+    <div class="movie" id="screen" data-view="front">
+      <video id="comparison" autoplay muted playsinline loop preload="auto" aria-label="Simulator replay of two early checkpoints, Round 0 v1 and Round 0 v2">
+        <source type="video/mp4" src="__JUICE_MP4__">
+        <source type="video/webm" src="__JUICE_WEBM__">
+      </video>
+      <div class="labels"><span id="leftLabel">Round 0 v1</span><span id="rightLabel">Round 0 v2</span></div>
+      <button class="inset" aria-label="Switch to wrist camera"><canvas width="192" height="192"></canvas><span>Wrist</span></button>
+      <button class="inset" aria-label="Switch to wrist camera"><canvas width="192" height="192"></canvas><span>Wrist</span></button>
+    </div>
+    <div class="transport">
+      <button id="play" aria-label="Play video"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2L18 10L4 18Z"/><path d="M4 2H8V18H4ZM12 2H16V18H12Z"/></svg></button>
+      <input id="seek" type="range" min="0" max="10" step="0.05" value="0" aria-label="Video position in seconds">
+      <output id="position" for="seek"></output>
+      <label class="selector"><select id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+      <button id="expand" aria-label="Full screen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7V2H7 M13 2H18V7 M18 13V18H13 M7 18H2V13"/></svg></button>
+    </div>
+  </div>
+</figure>
+
+<article>
+<section id="abstract">
+<h2>Abstract</h2>
+<p>Robots have the potential to automate many of the world’s dirty and dangerous jobs, but the field faces a data bottleneck. Collecting demonstrations through teleoperation or wearable cameras takes human time. Systems like FlashRobo-27B can already control a robot arm through JSON. We wanted to know whether Halo post-training alone could teach a <strong>general-purpose 8B model</strong> to do the same in simulation.</p>
+<p>We post-trained <strong>Ministral 3 8B</strong> on 3,542 turns from FlashRobo-27B. The model sees two camera views and the arm’s state, then issues one <strong>JSON command</strong> at a time. It makes no tool calls and uses no separate learned policy. PEAR translates each command into joint motion in the simulator.</p>
+<p>On held-out LIBERO-Goal tasks, base Ministral completed <strong>0 of 120</strong> attempts. Our post-trained model completed <strong>26 of 120 (21.7%)</strong>, executing multi-step tasks one JSON command at a time. On 100 new Goal layouts, success rose from <strong>0% to 16%</strong>. Across all four LIBERO suites, runs ending in an unreadable command fell from <strong>444 to 7</strong> out of 480. Scores on instruction following, math and general knowledge stayed close to the base model’s.</p>
+</section>
+
+<section id="method">
+<h2>How we trained the policy</h2>
+<p>We first taught Ministral to copy successful demonstrations from FlashRobo. To show it how to recover from its own mistakes, we let Ministral start a task and had FlashRobo take over at a random turn.</p>
+<p>After each round, we fine-tuned the base model on the teacher moves we’d kept so far. For the final model, we merged in a second adapter trained on the base model’s answers to general questions.</p>
+<figure id="workflow">
+  <button id="open-map" aria-label="Enlarge the training and control diagram" aria-haspopup="dialog">
+    <img src="__WORKFLOW__" width="1000" height="470" alt="FlashRobo demonstrations and three takeover rounds train the robot adapter. A replay adapter helps retain general skills. Ministral reads two camera views, the arm state and the instruction, then PEAR executes its JSON action in LIBERO.">
+  </button>
+  <figcaption>Here our model places a bowl on a plate. After each move, it gets a new view from both cameras.</figcaption>
+</figure>
+<dialog id="map-view" aria-label="Training and control diagram">
+  <div class="map-tools">
+    <button id="map-scale">Zoom in</button>
+    <button id="map-close" autofocus>Close</button>
+  </div>
+  <div id="map-area"></div>
+</dialog>
+</section>
+
+<section id="results">
+<h2>Results</h2>
+<p>Across six seeds, base Ministral completed none of the 480 LIBERO attempts. From the same starting positions, our post-trained model completed <strong>47 of 480 (9.8%)</strong>. It did best on LIBERO-Goal, which tests tasks such as putting a bowl on a plate.</p>
+<figure class="chart" id="chart-results">
+  <div class="keys"><span>Base Ministral</span><span>Our model</span></div>
+  <div class="bars" role="list" aria-label="Scores in percent"></div>
+  <figcaption></figcaption>
+</figure>
+<p>We used some of those runs to choose the final adapter weights, so the gain may be optimistic. We then tested both models on 100 new layouts from our strongest suite. Our model solved 16, including nine of the ten bowl-on-plate layouts. Base Ministral solved none and issued an unreadable command in 93 of the 100 runs.</p>
+<div class="support">
+<details id="goal">
+<summary>All 100 new LIBERO-Goal layouts</summary>
+<figure id="matrix">
+  <figcaption>LIBERO-Goal &nbsp; / &nbsp; 10 new layouts per task</figcaption>
+  <div id="legend"><span class="new">Our model succeeded · 16</span><span class="none">Failed · 84</span></div>
+  <div id="grid"></div>
+  <p class="note">One square per layout.</p>
+</figure>
+<p>Our model never managed to open a drawer and put the bowl inside.</p>
+</details>
+<details id="suites">
+<summary>Performance by suite and seed</summary>
+<figure class="chart" id="chart-suites">
+  <div class="keys"><span>Base Ministral</span><span>Our model</span></div>
+  <div class="bars" role="list" aria-label="Scores in percent"></div>
+  <figcaption></figcaption>
+</figure>
+<table id="suite-results"><caption>Tasks our model completed by seed range. Base Ministral scored zero on seeds 0–5.</caption>
+<thead><tr><th rowspan="2">Suite</th><th colspan="2">LIBERO</th><th colspan="2">LIBERO-Pro</th></tr>
+<tr><th>0–5</th><th>0–8</th><th>0–5</th><th>0–8</th></tr></thead>
+<tbody>__SUITES__</tbody></table>
+<p class="note">Pro changes objects and instructions. Seeds 0–5 drew 389 distinct LIBERO starts and 273 Pro starts, with some repeats.</p>
+
+<p>Our model gained 9.8 percentage points on LIBERO and 7.6 on Pro. Resampling tasks gave 95% confidence intervals of +4.6 to +16.0 and +4.5 to +11.2 points, respectively.</p>
+<table id="seeds"><caption>Tasks our model completed per seed</caption>
+<thead><tr><th>Seed</th><th>Goal</th><th>Spatial</th><th>Object</th><th>Long</th><th>Total</th><th>Pro</th></tr></thead>
+<tbody>__SEEDS__</tbody></table>
+<p class="note">Each seed selects 20 starts per suite (80 total) and 48 Pro starts. Replies vary between runs.</p>
+<h3>How the runs ended</h3>
+<table><caption>All six seeds shared with the base model</caption>
+<thead><tr><th rowspan="2">Outcome</th><th colspan="2">LIBERO</th><th colspan="2">LIBERO-Pro</th></tr>
+<tr><th>Base</th><th>Our model</th><th>Base</th><th>Our model</th></tr></thead>
+<tbody>
+<tr><td>Completed</td><td>0</td><td>47</td><td>0</td><td>22</td></tr>
+<tr><td>Unreadable action</td><td>444</td><td>7</td><td>265</td><td>6</td></tr>
+<tr><td>Reached 25 turns</td><td>0</td><td>162</td><td>0</td><td>101</td></tr>
+<tr><td>Simulator ended without success</td><td>35</td><td>264</td><td>22</td><td>159</td></tr>
+<tr><td>Context overflow</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+</tbody></table>
+<p class="note">Our model hit the 8,192-token cap in five of the seven runs that ended with an unreadable action. Both context overflows counted as failures.</p>
+</details>
+</div>
+</section>
+
+<section id="general">
+<h2>It keeps its general skills</h2>
+<p>Instruction following, math and general knowledge held steady after training. Calculator accuracy roughly doubled.</p>
+<figure class="chart" id="chart-general">
+  <div class="keys"><span>Base Ministral</span><span>Our model</span></div>
+  <div class="bars" role="list" aria-label="Scores in percent"></div>
+  <figcaption></figcaption>
+</figure>
+
+<details id="detail-general">
+<summary>General checks and selection thresholds</summary>
+<div class="tablebox"><table id="general-scores"><caption>General checks and selection thresholds</caption><thead><tr><th>General check</th><th>Base</th><th>Our model</th><th>Target</th></tr></thead>
+  <tbody>
+    <tr><td>IFEval, strict</td><td>59.7%</td><td>62.1%</td><td>≥57%</td></tr>
+    <tr><td>Arithmetic with tools</td><td>47.7%</td><td>97.0%</td><td>≥90%</td></tr>
+    <tr><td>GSM8K</td><td>92.6%</td><td>92.0%</td><td>≥92%</td></tr>
+    <tr><td>MMLU-Pro subset</td><td>64.4%</td><td>65.2%</td><td>≥61%</td></tr>
+  </tbody></table></div>
+  <p class="caption">GSM8K fell by eight correct answers out of 1,319.</p>
+</details>
+</section>
+<section id="appendix">
+<h2>Experiment details</h2>
+<details><summary>Training data and overlap checks</summary>
+<p>We collected three rounds of takeovers. FlashRobo took over after 2–7, 8–12 and 5–12 student moves, respectively. Only teacher turns from successful runs contributed to the robotics loss. The dataset grew each round, so we can’t isolate the effect of takeovers.</p>
+<p>We removed 64 of the 90 LIBERO-90 tasks because their instructions or simulator goals matched, contained or nearly duplicated an evaluation task. FlashRobo succeeded on 16 of the remaining 26. Those 16 supplied our training data. FlashRobo itself has trained on LIBERO.</p>
+<p>We trained each student with supervised fine-tuning in Halo. The final dataset contained 3,542 teacher replies across 332 distinct task and trial pairs. We dropped 656 replies longer than 2,367 tokens. We ran one epoch on one H200 with LoRA rank 64, alpha 128 and a learning rate of 0.0001.</p>
+<p>We trained a second adapter on the full-strength robotics merge. It learned from 1,453 of the base model’s responses, including correct GSM8K and calculator answers and completed instruction-following examples. We excluded prompts sharing eight consecutive words with IFEval. We merged the robot and replay adapters with weights of 0.9 and 0.5, respectively.</p>
+</details>
+<details><summary>Video replay notes</summary>
+<p>The video shows two early checkpoints on the same layout. We replayed their recorded commands in LIBERO at 20 frames per second. Only the second checkpoint puts the juice in the basket. The charts compare the base model with our post-trained model.</p>
+</details>
+<details id="reproduce"><summary>How to reproduce the experiment</summary>
+  <p>The submission branch is <code>ft-mistral-submit</code> in <code>Ehdunhackme/halo</code>. Once published, follow the prerequisites in <code>competition/libero/README.md</code>. Set <code>HALO_SCRATCH</code> to a directory with 100 GB free. The evaluation needs idle GPUs and 200 GiB of host RAM.</p>
+  <div class="commands">
+    <h3>Evaluate the base model</h3>
+    <pre><code>FLAT=1 bash competition/libero/eval.sh "${HALO_SCRATCH:?}/libero-eval" base 0,1,2</code></pre>
+    <h3>Evaluate our post-trained model</h3>
+    <pre><code>FLAT=1 bash competition/libero/eval.sh "${HALO_SCRATCH:?}/libero-eval" wc-halo-team/ministral-3-8b-libero-t3p@48ea6986ee2b17d98db8d19af669a9b455fc2fe2 0,1,2</code></pre>
+    <p>The three-seed rerun covers 240 LIBERO episodes. We recorded 0 and 25 completions. Use <code>0,1,2,3,4,5</code> for the 480-run comparison. Seeds select layouts. Generation remains stochastic at temperature 1.0 and top-p 0.95, with up to 8,192 tokens per turn.</p>
+    <h3>Train from the base model</h3>
+    <p>Build the training file from the 19 episode collections and three replay logs in the dataset. Run these steps from the checkout in the Halo environment. The checksum comes from the original training run. We have not verified the full rebuild from the Hub.</p>
+    <pre><code>set -e
+OUT="${HALO_SCRATCH:?}/libero-train"
+RECIPE=examples/sft/ministral3/ministral3-8b-libero-lora.yaml
+hf download wc-halo-team/ministral-3-8b-libero-t3p-data --repo-type dataset --revision 602c003ebac048ee1a7e17430672250ee135f26e --include 'episodes/*' 'replay/*' exclude.json --local-dir "$OUT"
+hf download mistralai/Ministral-3-8B-Instruct-2512-BF16 --revision fb3313d27dd71163eb24636a1845883489b542f2 --exclude '*.safetensors' --local-dir "$OUT/processor"
+for kind in chat gsm8k tools
+do
+  gzip -dc "$OUT/replay/traj-$kind.jsonl.gz" &gt; "$OUT/traj-$kind.jsonl"
+done
+python competition/libero/convert_episodes.py "$OUT"/episodes/* "$RECIPE" "$OUT/processor" "$OUT/libero-rows.jsonl" --exclude-tasks "$OUT/exclude.json" --per-teacher-turn --history-actions --flat-history --max-reply-tokens 2367
+python competition/libero/general_replay.py rows "$OUT/traj-chat.jsonl" "$OUT/traj-gsm8k.jsonl" "$OUT/traj-tools.jsonl" "$RECIPE" "$OUT/processor" "$OUT/general-rows.jsonl"
+python competition/libero/general_replay.py mix "$OUT/libero-rows.jsonl" "$OUT/general-rows.jsonl" "$OUT/rows.jsonl"
+echo "e7f200f461a1c99ffbbc055b848bb2bbd8b3f7d9846133e07eaf012a360aedd7  $OUT/rows.jsonl" | sha256sum -c -</code></pre>
+    <p>With the verified file in place, run the training launcher on the host.</p>
+    <pre><code>bash competition/libero/train.sh "${HALO_SCRATCH:?}/libero-train" "$HALO_SCRATCH/libero-train/rows.jsonl" 3542</code></pre>
+  </div>
+  <p>Training requires at least 16 CPUs. We ran the frozen evaluation driver with vLLM 0.32.0, one GPU per seed. We evaluated our model eight times on H100s and once on an H200. We evaluated the base model on H200s. Our cluster used wrappers around the same steps. We have not timed the complete multi-seed Docker command.</p>
+</details>
+<details><summary>Third-party materials</summary><div class="inside" id="sources">
+    <p>We started with <a target="_blank" rel="noopener" href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/tree/fb3313d27dd71163eb24636a1845883489b542f2">Ministral 3 8B Instruct 2512 BF16</a>. Training used <a target="_blank" rel="noopener" href="https://github.com/whitecircle/halo">Halo</a> at e4048dd7 and the recipe <code>examples/sft/ministral3/ministral3-8b-libero-lora.yaml</code>.</p>
+    <p><a target="_blank" rel="noopener" href="https://github.com/xiyuanyang45/FlashRobo">FlashRobo</a> (a49d1bc) provided the driver and held-out lists. <a target="_blank" rel="noopener" href="https://huggingface.co/DCTR/FlashRobo-27B">FlashRobo-27B</a> (d10b47f) provided training actions. <a target="_blank" rel="noopener" href="https://github.com/mit-han-lab/pear">PEAR</a> (f32aa1f) supplied the prompt, simulator wrapper, controller and action format.</p>
+    <p>The benchmarks use <a target="_blank" rel="noopener" href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a> (8f1084e) and <a target="_blank" rel="noopener" href="https://github.com/Zxy-MLlab/LIBERO-PRO">LIBERO-Pro</a> (eafdb80, task files c86fc3b). General data and checks use <a target="_blank" rel="noopener" href="https://huggingface.co/datasets/openai/gsm8k">GSM8K</a>, <a target="_blank" rel="noopener" href="https://huggingface.co/datasets/allenai/tulu-3-sft-personas-instruction-following">Tulu 3 persona IF</a>, <a target="_blank" rel="noopener" href="https://huggingface.co/datasets/google/IFEval">IFEval</a>, <a target="_blank" rel="noopener" href="https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro">MMLU-Pro</a> and lm-eval 0.4.13.</p>
+    <p>DM Sans. <a download="OFL.txt" href="__LICENSE__">Font license</a>.</p>
+  </div></details>
+
+<details><summary>Limitations</summary>
+<p>We tested only in simulation. FlashRobo itself has trained on LIBERO. The student’s training data excluded overlapping tasks, but we used evaluation scores when choosing the final weights. We trained the final model once, and its performance varied by seed. We did not run the base model on seeds 6–8.</p>
+<p>Across all nine seeds, our model completed 66 of 720 LIBERO attempts (9.2%) and 32 of 432 LIBERO-Pro attempts (7.4%). The 100 new layouts test one suite and do not establish performance across all tasks.</p>
+</details>
+<details><summary>Code, model and data</summary>
+<ul>
+<li><strong>Model:</strong> <a href="https://huggingface.co/wc-halo-team/ministral-3-8b-libero-t3p">Post-trained Ministral 3 8B</a> (revision 48ea6986)</li>
+<li><strong>Dataset:</strong> <a href="https://huggingface.co/datasets/wc-halo-team/ministral-3-8b-libero-t3p-data">LIBERO training data and replay logs</a></li>
+<li><strong>Code:</strong> <a href="https://github.com/Ehdunhackme/halo/tree/ft-mistral-submit">Ehdunhackme/halo, branch ft-mistral-submit</a> (<code>competition/libero/</code>)</li>
+<li><strong>Team lead:</strong> @Ehdunhackme · <strong>GitHub:</strong> @Ehdunhackme, @randyxian08, @1clarkj, @psamin</li>
+</ul>
+</details>
+</section>
+<section id="platforms">
+<h2>Platforms used</h2>
+<p><strong>Modal</strong> ran four training jobs, general checks and the fresh Goal test for about $230 in competition credits ($0 billed). We ran six seeds and a general check in parallel on separate H200s in about an hour.</p>
+<p><strong>Halo</strong> handled fine-tuning and adapter merging. <strong>Georgia Tech</strong> hosted data collection, final training and most evaluations on PACE and Futurama. <strong>Hugging Face Jobs</strong> trained earlier models on prepaid credits. The Hub hosts the model, dataset and writeup.</p>
+</section>
+</article>
+</main>
+<footer><span>White Circle Halo Competition · ft-mistral · Modal</span><a href="#top">Back to top ↑</a></footer>
+
+<script>/*CLIENT*/
+</script>
+</body>
+</html>

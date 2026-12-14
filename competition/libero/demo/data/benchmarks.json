@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "title": "Teaching Ministral 3 8B to Drive a LIBERO Robot Arm from a 27B Teacher's Episodes and Takeovers",
+    "track": "ft-mistral (White Circle Halo Competition)",
+    "team_lead": "@Ehdunhackme",
+    "base_model": "mistralai/Ministral-3-8B-Instruct-2512-BF16@fb3313d27dd71163eb24636a1845883489b542f2",
+    "submitted_model": "flyingturtleboop/ministral-3-8b-libero-t2@c63a3c1f8f6689bf5bf65a6bb88189dbba30eb14",
+    "submitted_dataset": "flyingturtleboop/ministral-3-8b-libero-t2-data@0998392aabe95a3a4a3d146973eeb59ffb1aa112",
+    "teacher_model": "DCTR/FlashRobo-27B@d10b47f5c647f3ad9712c8afacf3605428beda16",
+    "updated_at": "2026-12-14",
+    "trajectory_count_note": "2,852 LIBERO rows from 287 successful trajectories across 264 distinct starts (audited on codex/t2-history-pilot)"
+  },
+  "independent_repro": {
+    "author": "@1clarkj",
+    "libero_loss": { "repro": 0.7323, "reported": 0.7319 },
+    "general_loss": { "repro": 0.4202, "reported": 0.4169 },
+    "general_check": { "ifeval": 0.577, "gsm8k": 0.937, "mmlu_pro": 0.654, "tools": 0.963 },
+    "single_move_800": [
+      { "model": "Base Ministral-3-8B", "rate": 3.8, "full_ep": "0/480 LIBERO" },
+      { "model": "Base Qwen3.5-9B", "rate": 6.8, "full_ep": "0/80 LIBERO · 0/48 Pro" },
+      { "model": "Our Trained 8B Policy", "rate": 45.5, "full_ep": "12.0× over Base · 6.7× over Qwen3.5-9B", "ours": true }
+    ]
+  },
+  "t2_results": {
+    "libero_s0_5": { "base_ok": 0, "base_n": 480, "trained_ok": 26, "trained_n": 480, "rate": 5.4, "distinct": 389, "mcnemar_p": 0.000, "ci95": [2.1, 9.6] },
+    "libero_s0_2": { "base_ok": 0, "base_n": 240, "trained_ok": 10, "trained_n": 240, "rate": 4.2 },
+    "libero_s0_8": { "trained_ok": 44, "trained_n": 720, "rate": 6.1, "unbiased_s6_8_ok": 18, "unbiased_s6_8_n": 240, "unbiased_s6_8_rate": 7.5 },
+    "pro_s0_5": { "base_ok": 0, "base_n": 288, "trained_ok": 13, "trained_n": 288, "rate": 4.5, "distinct": 273, "mcnemar_p": 0.000, "ci95": [2.1, 7.4] },
+    "pro_s0_8": { "trained_ok": 19, "trained_n": 432, "rate": 4.4 },
+    "per_suite_s0_8": [
+      { "suite": "libero_goal", "ok": 24, "n": 180, "rate": 13.3 },
+      { "suite": "libero_spatial", "ok": 12, "n": 180, "rate": 6.7 },
+      { "suite": "libero_object", "ok": 7, "n": 180, "rate": 3.9 },
+      { "suite": "libero_10 (long)", "ok": 1, "n": 180, "rate": 0.6 }
+    ],
+    "general_check": [
+      { "name": "IFEval (prompt-level strict)", "base": 0.597, "trained": 0.619, "bar": 0.57, "delta": "+0.022" },
+      { "name": "Arithmetic with tools (300)", "base": 0.477, "trained": 0.996, "bar": 0.90, "delta": "+0.519" },
+      { "name": "GSM8K (1,319)", "base": 0.927, "trained": 0.926, "bar": 0.92, "delta": "-0.001" },
+      { "name": "MMLU-Pro subset (500)", "base": 0.644, "trained": 0.620, "bar": 0.61, "delta": "-0.024" }
+    ],
+    "parse_failures_s0_5": { "base_libero": 444, "trained_libero": 89, "trained_length_cap": 86, "base_pro": 265, "trained_pro": 63 }
+  },
+  "candidates": [
+    { "id": "base", "name": "Base Ministral-3-8B", "dropped": "-", "s0_5_ok": 0, "s0_5_n": 480, "s6_8_ok": null, "s6_8_n": 240, "pro_s0_5_ok": 0, "pro_s0_5_n": 288, "general": "baseline", "status": "baseline" },
+    { "id": "g2clean", "name": "g2-clean (teacher only)", "dropped": "64", "s0_5_ok": 13, "s0_5_n": 480, "s6_8_ok": 7, "s6_8_n": 240, "pro_s0_5_ok": 6, "pro_s0_5_n": 288, "general": "pass", "status": "prior candidate (Dec 11)" },
+    { "id": "g2clean_rep", "name": "g2-clean repeat", "dropped": "64", "s0_5_ok": 12, "s0_5_n": 480, "s6_8_ok": null, "s6_8_n": 240, "pro_s0_5_ok": 5, "pro_s0_5_n": 288, "general": "pass", "status": "variance replica" },
+    { "id": "ta", "name": "T-A (round-1 takeovers)", "dropped": "64", "s0_5_ok": 25, "s0_5_n": 480, "s6_8_ok": 5, "s6_8_n": 240, "pro_s0_5_ok": 9, "pro_s0_5_n": 288, "general": "pass", "status": "not adopted on s6-8" },
+    { "id": "tb", "name": "T-B (T-A retrained)", "dropped": "64", "s0_5_ok": 25, "s0_5_n": 480, "s6_8_ok": null, "s6_8_n": 240, "pro_s0_5_ok": 11, "pro_s0_5_n": 288, "general": "pass", "status": "variance replica" },
+    { "id": "t2", "name": "T2 (R1+R2, Submitted)", "dropped": "64", "s0_5_ok": 26, "s0_5_n": 480, "s6_8_ok": 18, "s6_8_n": 240, "pro_s0_5_ok": 13, "pro_s0_5_n": 288, "general": "pass", "status": "submitted (p=0.043 vs T-A)", "submitted": true }
+  ],
+  "ablations_seed0": [
+    { "id": "base", "name": "Base Ministral-3-8B", "recipe": "Unmodified base (Check 1 / 1b)", "libero_ok": 0, "libero_n": 40, "libero_rate": 0.0, "libero_parse": 90.0, "pro_ok": null, "pro_n": null, "pro_rate": null, "note": "0/40 even with lenient parser; outputs absolute positions." },
+    { "id": "r0v1", "name": "round0-v1", "recipe": "168 teacher eps (unfiltered), 1 ep, 32k ctx", "libero_ok": 4, "libero_n": 80, "libero_rate": 5.0, "libero_parse": 76.2, "pro_ok": 1, "pro_n": 48, "pro_rate": 2.1, "note": "76.2% ended in 8,192-token overthinking spirals." },
+    { "id": "r0v2", "name": "round0-v2 (concise)", "recipe": "113 concise eps (mean<=1800, single<=4500), 3 ep", "libero_ok": 10, "libero_n": 80, "libero_rate": 12.5, "libero_parse": 46.3, "pro_ok": 4, "pro_n": 48, "pro_rate": 8.3, "note": "2.5x LIBERO & 4.0x Pro jump with zero extra data collection." },
+    { "id": "ast1", "name": "asteroid-r1-v1", "recipe": "Continual takeover (83 eps, <=6000 tok), 1 ep", "libero_ok": 7, "libero_n": 80, "libero_rate": 8.7, "libero_parse": 67.5, "pro_ok": 2, "pro_n": 48, "pro_rate": 4.2, "note": "Unstuck rim-blocked & OOD object-swap episodes." },
+    { "id": "ast2", "name": "asteroid-r1-v2", "recipe": "Turn 0-2 replay + uniform <=2000 target cap", "libero_ok": 3, "libero_n": 80, "libero_rate": 3.8, "libero_parse": 23.8, "pro_ok": 3, "pro_n": 19, "pro_rate": 15.8, "note": "Cut parse fail -52.4 pp, but uniform <=2000 stripped Turn-0 grounding." },
+    { "id": "union", "name": "4-Ckpt Union Oracle", "recipe": "Unique Seed-0 tasks solved by >=1 exploratory 8B ckpt", "libero_ok": 18, "libero_n": 80, "libero_rate": 22.5, "libero_parse": null, "pro_ok": 6, "pro_n": 48, "pro_rate": 12.5, "note": "Proves 8B capacity spans 22.5% of LIBERO; variance & spirals dominate." }
+  ],
+  "turn_token_discovery": [
+    { "model": "round0-v1", "t0_mean": 2520, "t0_gt2k": 61.5, "later_mean": 1169, "later_gt2k": 16.9 },
+    { "model": "round0-v2", "t0_mean": 2702, "t0_gt2k": 61.0, "later_mean": 1218, "later_gt2k": 19.4 },
+    { "model": "asteroid-r1", "t0_mean": 3607, "t0_gt2k": 82.2, "later_mean": 1404, "later_gt2k": 23.8 },
+    { "model": "asteroid-r1-v2", "t0_mean": 2395, "t0_gt2k": 55.0, "later_mean": 1020, "later_gt2k": 14.8 }
+  ],
+  "teacher_effort": [
+    { "effort": "xhigh (Required)", "success": 9, "total": 16, "rate": 56.2, "mean_tok": 2490 },
+    { "effort": "medium", "success": 1, "total": 8, "rate": 12.5, "mean_tok": 536 },
+    { "effort": "low", "success": 0, "total": 10, "rate": 0.0, "mean_tok": 613 }
+  ],
+  "platforms_used": [
+    { "platform": "Futurama (Georgia Tech cluster)", "what": "Teacher collections A–H on GH200 (7×2h50m + 40m), replay data, early rounds", "why": "Free GPUs for data collection", "amount": "Free" },
+    { "platform": "PACE (Georgia Tech cluster)", "what": "Teacher collections I–J, g2-clean training, takeover rounds (H200), all base evals & T2 seeds 2–8", "why": "Free GPUs for data & multi-seed evals", "amount": "Free" },
+    { "platform": "Modal (competition credits)", "what": "Dec 8, g2, Run A, Run B training (H200); g2-clean (6 seeds), T-A seeds 6–8, T2 general check & seeds 0–1", "why": "Non-preemptible H200 runs", "amount": "$212 metered / $0 billed" },
+    { "platform": "Hugging Face Jobs (prepaid credits)", "what": "T2 training (5.1h LIBERO + 7m general pass on H200, $29.75); exploratory 720-ep H200 ablation suite ($150)", "why": "Dedicated H200 runs off free queues", "amount": "Prepaid credits ($0 billed)" },
+    { "platform": "Hugging Face Hub & Spaces", "what": "Model, dataset, bucket & public interactive writeup hosting", "why": "Open reproducibility & inspection", "amount": "Free" }
+  ]
+}

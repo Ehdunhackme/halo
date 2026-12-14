@@ -1,0 +1,149 @@
+{
+ "results": {
+  "complete": true,
+  "episodes": 80,
+  "success": 0,
+  "success_rate": 0.0,
+  "success_wilson95": [
+   0.0,
+   0.046
+  ],
+  "parse_failures": 76,
+  "parse_failure_rate": 0.95,
+  "parse_failures_by_finish_reason": {
+   "stop": 63,
+   "length": 13
+  },
+  "parse_failures_by_kind": {
+   "InvalidAction(\"'arm' must give exactly its quantities x, y, z, roll, pitch, yaw\")": 26,
+   "InvalidAction('the json block must map exactly the parts arm, gripper to their quantities')": 28,
+   "JSONDecodeError('Expecting property name enclosed in double quotes')": 16,
+   "JSONDecodeError(\"Expecting ',' delimiter\")": 5,
+   "InvalidAction(\"'gripper' must give exactly its quantities width\")": 1
+  },
+  "actions": 207,
+  "episodes_with_actions": 50,
+  "actions_over_15cm": 188,
+  "actions_over_15cm_rate": 0.908,
+  "episodes_with_action_over_15cm": 49,
+  "lenient_fixes": {},
+  "end_reasons": {
+   "parse": 76,
+   "env": 4
+  },
+  "success_by_suite": {
+   "libero_10": [
+    0,
+    20
+   ],
+   "libero_goal": [
+    0,
+    20
+   ],
+   "libero_object": [
+    0,
+    20
+   ],
+   "libero_spatial": [
+    0,
+    20
+   ]
+  }
+ },
+ "timing": {
+  "setup": {
+   "install_s": 48,
+   "first_reset_s": 19.4,
+   "check": "LiberoEnv: 0 native actions in 19.4 s, frames [(512, 512), (512, 512)]",
+   "sim_process_start_s": {
+    "n": 48,
+    "mean": 5.88,
+    "p50": 6.05,
+    "p90": 6.96,
+    "max": 7.07
+   },
+   "episode_reset_s": {
+    "n": 80,
+    "mean": 26.03,
+    "p50": 32.51,
+    "p90": 38.14,
+    "max": 38.99
+   }
+  },
+  "per_turn": {
+   "model_s": {
+    "n": 283,
+    "mean": 20.24,
+    "p50": 6.45,
+    "p90": 69.93,
+    "max": 161.92
+   },
+   "sim_s": {
+    "n": 207,
+    "mean": 1.38,
+    "p50": 0.78,
+    "p90": 3.53,
+    "max": 8.69
+   },
+   "completion_tokens": {
+    "n": 283,
+    "mean": 1100.57,
+    "p50": 211,
+    "p90": 3997,
+    "max": 8192
+   },
+   "prompt_tokens": {
+    "n": 283,
+    "mean": 4449.72,
+    "p50": 3297,
+    "p90": 7867,
+    "max": 48566
+   },
+   "turns_at_token_cap": 24
+  },
+  "per_episode": {
+   "wall_s": {
+    "n": 80,
+    "mean": 105.43,
+    "p50": 62.95,
+    "p90": 226.9,
+    "max": 575.8
+   },
+   "turns": {
+    "n": 80,
+    "mean": 3.54,
+    "p50": 3.0,
+    "p90": 8,
+    "max": 9
+   },
+   "model_s": {
+    "n": 80,
+    "mean": 71.59,
+    "p50": 24.45,
+    "p90": 190.9,
+    "max": 557.2
+   },
+   "sim_s": {
+    "n": 80,
+    "mean": 3.56,
+    "p50": 2.25,
+    "p90": 10.6,
+    "max": 14.6
+   },
+   "completion_tokens": {
+    "n": 80,
+    "mean": 3893.25,
+    "p50": 685.0,
+    "p90": 10573,
+    "max": 49490
+   }
+  },
+  "batch": {
+   "episodes": 80,
+   "concurrency": 48,
+   "max_turn_tokens": 8192,
+   "max_rounds": 25,
+   "wall_s": 637.2
+  }
+ }
+}

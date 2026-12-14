@@ -1,0 +1,3 @@
+LIBERO-Goal test: 100 starts no paired seed drew (goal_test.json, sha256 8e08740f), run once; paired by start.
+base 0/100, T2 8/100, trained (T3') 16/100
+trained vs T2: discordant T2-only 4, trained-only 12; one-sided exact McNemar p (trained better) = 0.038
