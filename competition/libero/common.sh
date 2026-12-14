@@ -53,7 +53,7 @@ require_free_gpus() {
 # PYTHONPATH point) and OUT at its own path.
 halo() {
     docker run --rm -i --gpus '"device=0"' --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 \
-        -e HF_HOME="$OUT/hf" -e WANDB_MODE=disabled -v "$REPO:/workspace" -v "$OUT:$OUT" -w /workspace \
+        -e HF_HOME="$OUT/hf" -e HF_TOKEN -e HALO_DATASET_NUM_PROC -e WANDB_MODE=disabled -v "$REPO:/workspace" -v "$OUT:$OUT" -w /workspace \
         "$HALO_IMAGE" "$@"
 }
 

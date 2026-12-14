@@ -104,7 +104,7 @@ We have not verified the complete Hub rebuild.
 set -e
 OUT="${HALO_SCRATCH:?}/libero-train"
 RECIPE=examples/sft/ministral3/ministral3-8b-libero-lora.yaml
-hf download wc-halo-team/ministral-3-8b-libero-t3p-data --repo-type dataset --revision 602c003ebac048ee1a7e17430672250ee135f26e --include 'episodes/*' 'replay/*' exclude.json --local-dir "$OUT"
+hf download wc-halo-team/ministral-3-8b-libero-t3p-data --repo-type dataset --revision 602c003ebac048ee1a7e17430672250ee135f26e --include 'episodes/*' --include 'replay/*' --include exclude.json --local-dir "$OUT"
 hf download mistralai/Ministral-3-8B-Instruct-2512-BF16 --revision fb3313d27dd71163eb24636a1845883489b542f2 --exclude '*.safetensors' --local-dir "$OUT/processor"
 for kind in chat gsm8k tools
 do
